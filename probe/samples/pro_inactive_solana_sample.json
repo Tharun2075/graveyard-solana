@@ -1,0 +1,43 @@
+[
+ {
+  "id": "000-capital",
+  "symbol": "000",
+  "name": "000 Capital",
+  "platforms": {
+   "solana": "CVU6QRwpHz94UGyPFFehm1G1sFYRH7xDk9UhZ9RApump"
+  }
+ },
+ {
+  "id": "035hanpanaitte",
+  "symbol": "035hp!",
+  "name": "035HanPanaitte!",
+  "platforms": {
+   "solana": "CLD7wRUSwM68q51ayc1wt4Yipc6b2fwLqVm7Rv4Dpump"
+  }
+ },
+ {
+  "id": "0xadventure",
+  "symbol": "zad",
+  "name": "0xAdventure",
+  "platforms": {
+   "solana": "6ZVHP3A9X7Q3UaJiUdpqGRJDfQMbHMFW5ptE1GQ77fD"
+  }
+ },
+ {
+  "id": "0x-wormhole",
+  "symbol": "zrx",
+  "name": "0x (Wormhole)",
+  "platforms": {
+   "solana": "GJa1VeEYLTRoHbaeqcxfzHmjGCGtZGF3CUqxv9znZZAY"
+  }
+ },
+ {
+  "id": "0xy",
+  "symbol": "0xy",
+  "name": "0xy",
+  "platforms": {
+   "solana": "oxynABVJXUEc9PLNx4m1XVdiFtRhStzRXG1G6qosni1"
+  }
+ },
+ "... 3738 more"
+]

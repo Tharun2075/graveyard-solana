@@ -1,0 +1,296 @@
+# Coingecko API
+
+> Coingecko API delivers real-time and historical cryptocurrency data — including prices, OHLCV, market cap, trading volume, NFT, and onchain DeFi data — for coins, tokens, pools, and exchanges via REST API, WebSocket, and Webhooks, with SDK and MCP server support for AI agents.
+
+- [Welcome to Coingecko API](https://docs.coingecko.com/index.md)
+- [Setting Up Your API Key](https://docs.coingecko.com/docs/setting-up-your-api-key.md): Create an API key and start making requests
+- [Errors & Rate Limits](https://docs.coingecko.com/docs/errors-and-rate-limits.md): HTTP status codes, Coingecko error codes, and rate limit behavior
+- [API Status](https://docs.coingecko.com/docs/api-status.md): Live status, incident history, and uptime for the Coingecko API
+- [Data Delivery Methods](https://docs.coingecko.com/docs/data-delivery-methods.md): REST API, WebSocket, and Webhooks — choose the right method for your use case
+- [How-To](https://docs.coingecko.com/docs/how-to.md): Learn how to query Coingecko and onchain data — identifiers, common patterns, and quick answers
+- [Querying Coin Data](https://docs.coingecko.com/docs/querying-coin-data.md): Coin IDs, contract addresses, bulk queries, historical data, and common Coingecko API patterns
+- [Querying Onchain Data](https://docs.coingecko.com/docs/querying-onchain-data.md): Network IDs, DEX IDs, pool and token queries, and common onchain API patterns
+- [Common Use Cases](https://docs.coingecko.com/docs/common-use-cases.md): Step-by-step guides for building with the Coingecko API — trading, portfolio tracking, market research, and more
+- [Trading](https://docs.coingecko.com/docs/trading.md): Build trading bots, charting tools, and backtesting pipelines with Coingecko API
+- [Portfolio Tracking](https://docs.coingecko.com/docs/portfolio-tracking.md): Build portfolio trackers with real-time valuation, cost basis, and multi-currency support from Coingecko API
+- [Market Research](https://docs.coingecko.com/docs/market-research.md): Conduct deep market research with fundamentals, trending data, sector analysis, and onchain analytics from Coingecko API
+- [DeFi & Onchain Analytics](https://docs.coingecko.com/docs/defi-onchain-analytics.md): Analyze onchain tokens, pools, trades, and holder distribution across 220+ networks from Coingecko API
+- [Compliance & Reporting](https://docs.coingecko.com/docs/compliance-reporting.md): Build tax reporting, fund accounting, and audit pipelines with timestamped historical prices from Coingecko API
+- [AI Agents & LLM Apps](https://docs.coingecko.com/docs/ai-agents-llm-apps.md): Build AI agents and LLM-powered apps with real-time crypto data from Coingecko — MCP, SDK function calling, and prompt patterns
+- [Endpoint Showcase](https://docs.coingecko.com/docs/endpoint-showcase.md): See how Coingecko API powers Coingecko.com and GeckoTerminal.com
+- [Pay with Crypto](https://docs.coingecko.com/docs/crypto-payment.md): Pay for a Coingecko API subscription with crypto (USDC, USDT, and more)
+- [Coingecko SDK](https://docs.coingecko.com/docs/sdk.md): Official TypeScript and Python SDKs for the Coingecko API
+- [TypeScript SDK](https://docs.coingecko.com/docs/sdk-typescript.md): Official Coingecko TypeScript SDK — install, authenticate, and start querying
+- [Python SDK](https://docs.coingecko.com/docs/sdk-python.md): Official Coingecko Python SDK — install, authenticate, and start querying
+- [Spreadsheet Add-ons](https://docs.coingecko.com/docs/spreadsheet.md): Pull live Coingecko data into Google Sheets and Microsoft Excel
+- [Coingecko for Google Sheets](https://docs.coingecko.com/docs/google-sheets.md): Pull live prices, historical data, NFT floors, and onchain data into Google Sheets with the =COINGECKO() function
+- [Coingecko for Microsoft Excel](https://docs.coingecko.com/docs/excel.md): Pull live prices, historical data, NFT floors, onchain token prices, and market cap rankings into Excel with =CG. formulas
+- [Fiat Currencies Support List](https://docs.coingecko.com/docs/fiat-currencies-support.md): Full coverage of fiat currencies supported by Coingecko API endpoints, with their currency codes
+- [Useful Links](https://docs.coingecko.com/docs/useful-links.md): Quick links to resources, specs, and tools for the Coingecko API
+- [AI Integration](https://docs.coingecko.com/ai-integration/index.md): Connect AI agents and coding assistants to Coingecko — MCP servers, SDK prompts, CLI, and per-platform setup guides
+- [Coingecko MCP](https://docs.coingecko.com/ai-integration/mcp-server.md): Connect AI agents to real-time crypto data via the Coingecko MCP Server
+- [Coingecko Docs MCP](https://docs.coingecko.com/ai-integration/docs-mcp.md): Let AI agents search Coingecko documentation via the Docs MCP Server
+- [Coingecko Agent SKILL](https://docs.coingecko.com/ai-integration/agent-skill.md): Give AI agents built-in knowledge of the Coingecko API with the installable SKILL package
+- [Coingecko CLI](https://docs.coingecko.com/ai-integration/cli.md): A high-performance terminal interface for real-time and historical crypto data
+- [Pay-Per-Use Crypto Data (x402)](https://docs.coingecko.com/ai-integration/x402.md): Access Coingecko API endpoints with native crypto payments — no API key or account required
+- [Claude Code](https://docs.coingecko.com/ai-integration/claude-code.md): Wire Coingecko into Anthropic's terminal coding agent — MCP, SKILL, and SDK prompts in one place
+- [OpenAI Codex](https://docs.coingecko.com/ai-integration/openai-codex.md): Wire Coingecko into OpenAI's Codex coding agent — MCP, SKILL, and SDK prompts in one place
+- [Cursor](https://docs.coingecko.com/ai-integration/cursor.md): Connect Coingecko to Cursor — MCP server and SDK prompts in one place
+- [AWS Kiro](https://docs.coingecko.com/ai-integration/kiro.md): Connect Coingecko to Kiro — MCP server, SKILL, and steering rules in one place
+- [Google Antigravity](https://docs.coingecko.com/ai-integration/antigravity.md): Connect Coingecko to Antigravity — MCP server, SKILL, and SDK prompts in one place
+- [OpenClaw](https://docs.coingecko.com/ai-integration/openclaw.md): Connect Coingecko to your OpenClaw agent — MCP server, SKILL, and CLI in one place
+- [Notion](https://docs.coingecko.com/ai-integration/notion.md): Connect your Notion AI agent to Coingecko MCP for live crypto data
+- [Endpoint Overview](https://docs.coingecko.com/reference/endpoint-overview.md): Complete list of endpoints available in the Pro API
+- [Authentication (Pro API)](https://docs.coingecko.com/reference/authentication.md): How to authenticate requests to the Coingecko Pro API
+- [Price](https://docs.coingecko.com/reference/price-overview.md): Current prices for coins and tokens by ID, symbol, name, or contract address.
+- [Coin Price by IDs, Symbols, or Names](https://docs.coingecko.com/reference/simple-price.md): To query the prices of one or more coins by using their unique Coin API IDs, symbols, or names
+- [Coin Price by Token Addresses](https://docs.coingecko.com/reference/simple-token-price.md): To query one or more token prices by using their token contract addresses
+- [Search & ID Map](https://docs.coingecko.com/reference/search-and-id-map-overview.md): Search coins, categories and markets, and look up the coin, asset platform and currency IDs other endpoints require.
+- [Search Queries](https://docs.coingecko.com/reference/search-data.md): To search for coins, categories and markets listed on Coingecko
+- [Coins List](https://docs.coingecko.com/reference/coins-list.md): To query all the supported coins on Coingecko with coin ID, name and symbol
+- [Asset Platforms List](https://docs.coingecko.com/reference/asset-platforms-list.md): To query all the supported asset platforms (blockchain networks) on Coingecko
+- [Token Lists by Asset Platform ID](https://docs.coingecko.com/reference/token-lists.md): To get full list of tokens of a blockchain network (asset platform) that is supported by [Ethereum token list standard](https://tokenlists.org/)
+- [Currencies List](https://docs.coingecko.com/reference/simple-supported-currencies.md): To query all the supported currencies on Coingecko
+- [Coins](https://docs.coingecko.com/reference/coins-overview.md): Coin metadata, market data, megafilter, tickers, historical snapshots, new listings and top gainers and losers.
+- [Coins List with Market Data](https://docs.coingecko.com/reference/coins-markets.md): To query all the supported coins with price, market cap, volume and market related data
+- [Coin Data by ID](https://docs.coingecko.com/reference/coins-id.md): To query all the metadata (image, websites, socials, description, contract address, etc.) and market data (price, ATH, exchange tickers, etc.) of a coin based on a particular coin ID
+- [Coin Data by Token Address](https://docs.coingecko.com/reference/coins-contract-address.md): To query all the metadata (image, websites, socials, description, contract address, etc.) and market data (price, ATH, exchange tickers, etc.) of a coin based on an asset platform and a particular token contract address
+- [Coin Tickers by ID](https://docs.coingecko.com/reference/coins-id-tickers.md): To query the coin tickers on both centralized exchange (CEX) and decentralized exchange (DEX) based on a particular coin ID
+- [Coin Historical Data by ID](https://docs.coingecko.com/reference/coins-id-history.md): To query the historical data (price, market cap, 24hrs volume, etc.) at a given date for a coin based on a particular coin ID
+- [Recently Added Coins](https://docs.coingecko.com/reference/coins-list-new.md): To query the latest 200 coins that recently listed on Coingecko
+- [Top Gainers & Losers](https://docs.coingecko.com/reference/coins-top-gainers-losers.md): To query the top 30 coins with largest price gain and loss by a specific time duration
+- [Coin Supply Breakdown by ID](https://docs.coingecko.com/reference/coins-id-supply-breakdown.md): To query the supply breakdown of a coin based on provided coin ID
+- [Megafilter for Coins](https://docs.coingecko.com/reference/coins-megafilter.md): To query all the supported coins based on various filters across categories, exchanges and market metrics
+- [Coin Charts](https://docs.coingecko.com/reference/coin-charts-overview.md): Historical price, market cap, volume, OHLC and supply charts for any coin, by coin ID or token contract address.
+- [Coin Historical Chart Data by ID](https://docs.coingecko.com/reference/coins-id-market-chart.md): To get the historical chart data of a coin including time in UNIX, price, market cap and 24hrs volume based on particular coin ID
+- [Coin Historical Chart Data within Time Range by ID](https://docs.coingecko.com/reference/coins-id-market-chart-range.md): To get the historical chart data of a coin within certain time range in UNIX along with price, market cap and 24hrs volume based on particular coin ID
+- [Coin Historical Chart Data by Token Address](https://docs.coingecko.com/reference/contract-address-market-chart.md): To get the historical chart data including time in UNIX, price, market cap and 24hrs volume based on asset platform and particular token contract address
+- [Coin Historical Chart Data within Time Range by Token Address](https://docs.coingecko.com/reference/contract-address-market-chart-range.md): To get the historical chart data within certain time range in UNIX along with price, market cap and 24hrs volume based on asset platform and particular token contract address
+- [Coin OHLC Chart by ID](https://docs.coingecko.com/reference/coins-id-ohlc.md): To get the OHLC chart (Open, High, Low, Close) of a coin based on particular coin ID
+- [Coin OHLC Chart within Time Range by ID](https://docs.coingecko.com/reference/coins-id-ohlc-range.md): To get the OHLC chart (Open, High, Low, Close) of a coin within a range of timestamp based on particular coin ID
+- [Circulating Supply Chart by ID](https://docs.coingecko.com/reference/coins-id-circulating-supply-chart.md): To query historical circulating supply of a coin by number of days away from now based on provided coin ID
+- [Circulating Supply Chart within Time Range by ID](https://docs.coingecko.com/reference/coins-id-circulating-supply-chart-range.md): To query historical circulating supply of a coin, within a range of timestamp based on the provided coin ID
+- [Total Supply Chart by ID](https://docs.coingecko.com/reference/coins-id-total-supply-chart.md): To query historical total supply of a coin by number of days away from now based on provided coin ID
+- [Total Supply Chart within Time Range by ID](https://docs.coingecko.com/reference/coins-id-total-supply-chart-range.md): To query historical total supply of a coin, within a range of timestamp based on the provided coin ID
+- [Categories](https://docs.coingecko.com/reference/categories-overview.md): Coin categories and their aggregate market cap and volume, for filtering coins by sector.
+- [Coins Categories List](https://docs.coingecko.com/reference/coins-categories-list.md): To query all the supported coins categories on Coingecko
+- [Coins Categories List with Market Data](https://docs.coingecko.com/reference/coins-categories.md): To query all the coins categories with market data (market cap, volume, etc.) on Coingecko
+- [Real World Assets (RWA)](https://docs.coingecko.com/reference/rwa-overview.md): Aggregated onchain market data for tokenized stocks, commodities and ETFs, their tokens and issuers.
+- [RWA List](https://docs.coingecko.com/reference/rwas-list.md): To query all the supported real world assets (RWAs) on Coingecko with RWA ID, name and symbol
+- [RWA List with Market Data](https://docs.coingecko.com/reference/rwas-markets.md): To query all the supported RWAs with price, market cap, volume and market related data
+- [RWA Data by ID](https://docs.coingecko.com/reference/rwas-id.md): To query all the metadata, market data and tokens of a RWA based on a particular RWA ID
+- [RWA Tickers by ID](https://docs.coingecko.com/reference/rwas-id-tickers.md): To query the RWA tokens tickers on both centralized exchange (CEX) and decentralized exchange (DEX) based on a particular RWA ID
+- [RWA Historical Chart Data by ID](https://docs.coingecko.com/reference/rwas-id-market-chart.md): To get the historical chart data of a RWA including time in UNIX, price, market cap and 24hrs volume based on a particular RWA ID
+- [RWA Issuers List](https://docs.coingecko.com/reference/rwas-issuers-list.md): To query all the supported RWA issuers on Coingecko
+- [RWA Issuer Data by ID](https://docs.coingecko.com/reference/rwas-issuers-id.md): To query the market data (market cap, volume, etc.) and tokens of an issuer based on a particular issuer ID
+- [Exchanges](https://docs.coingecko.com/reference/exchanges-overview.md): Centralized exchange data, trading pairs and tickers, and historical exchange volume in BTC.
+- [Exchanges List](https://docs.coingecko.com/reference/exchanges-list.md): To query all the supported exchanges with ID and name
+- [Exchanges List with Data](https://docs.coingecko.com/reference/exchanges.md): To query all the supported exchanges with exchanges' data (ID, name, country, etc.) that have active trading volumes on Coingecko
+- [Exchange Data by ID](https://docs.coingecko.com/reference/exchanges-id.md): To query exchange's data (name, year established, country, etc.), exchange volume in BTC and top 100 tickers based on exchange's ID
+- [Exchange Tickers by ID](https://docs.coingecko.com/reference/exchanges-id-tickers.md): To query exchange's tickers based on exchange's ID
+- [Exchange Volume Chart by ID](https://docs.coingecko.com/reference/exchanges-id-volume-chart.md): To query the historical volume chart data with time in UNIX and trading volume data in BTC based on exchange's ID
+- [Exchange Volume Chart within Time Range by ID](https://docs.coingecko.com/reference/exchanges-id-volume-chart-range.md): To query the historical volume chart data in BTC by specifying date range in UNIX based on exchange's ID
+- [Derivatives](https://docs.coingecko.com/reference/derivatives-overview.md): Derivatives exchanges, perpetual and futures tickers, open interest and trading volume.
+- [Derivatives Exchanges List](https://docs.coingecko.com/reference/derivatives-exchanges-list.md): To query all the supported derivatives exchanges with ID and name on Coingecko
+- [Derivatives Tickers List](https://docs.coingecko.com/reference/derivatives-tickers.md): To query all the tickers from derivatives exchanges on Coingecko
+- [Derivatives Underlying Assets List](https://docs.coingecko.com/reference/derivatives-underlyings-list.md): To query all the supported derivatives underlying assets with ID, name, symbol and underlying type
+- [Derivatives Underlying Assets List with Data](https://docs.coingecko.com/reference/derivatives-underlyings.md): To query all the supported derivatives underlying assets with price, open interest, funding rate and volume data
+- [Derivatives Exchanges List with Data](https://docs.coingecko.com/reference/derivatives-exchanges.md): To query all the derivatives exchanges with related data (ID, name, open interest, ...) on Coingecko
+- [Derivatives Exchange Data by ID](https://docs.coingecko.com/reference/derivatives-exchanges-id.md): To query the derivatives exchange's related data (name, open interest, trade volume, ...) based on the exchange's ID
+- [Public Treasury](https://docs.coingecko.com/reference/public-treasury-overview.md): Bitcoin and crypto holdings of public companies and governments, with holding charts and transaction history.
+- [Entities List](https://docs.coingecko.com/reference/entities-list.md): To query all the supported entities on Coingecko with entity ID, name, symbol, country, and FIGI
+- [Crypto Treasury Holdings by Coin ID](https://docs.coingecko.com/reference/companies-public-treasury.md): To query public companies' and governments' cryptocurrency holdings by coin ID
+- [Crypto Treasury Holdings by Entity ID](https://docs.coingecko.com/reference/public-treasury-entity.md): To query public companies' and governments' cryptocurrency holdings by entity ID
+- [Crypto Treasury Holdings Historical Chart Data by ID](https://docs.coingecko.com/reference/public-treasury-entity-chart.md): To query historical cryptocurrency holdings chart of public companies and governments by entity ID and coin ID
+- [Crypto Treasury Transaction History by Entity ID](https://docs.coingecko.com/reference/public-treasury-transaction-history.md): To query public companies' and governments' cryptocurrency transaction history by entity ID
+- [NFTs](https://docs.coingecko.com/reference/nfts-overview.md): NFT collection floor price, market cap, 24h volume, marketplace tickers and historical charts.
+- [NFTs List](https://docs.coingecko.com/reference/nfts-list.md): To query all supported NFTs with ID, contract address, name, asset platform ID and symbol on Coingecko
+- [NFTs Collection Data by ID](https://docs.coingecko.com/reference/nfts-id.md): To query all the NFT data (name, floor price, 24hr volume, ...) based on the NFT collection ID
+- [NFTs Collection Data by Contract Address](https://docs.coingecko.com/reference/nfts-contract-address.md): To query all the NFT data (name, floor price, 24hr volume, ...) based on the NFT collection contract address and respective asset platform
+- [NFTs List with Market Data](https://docs.coingecko.com/reference/nfts-markets.md): To query all the supported NFT collections with floor price, market cap, volume and market related data on Coingecko
+- [NFTs Collection Historical Chart Data by ID](https://docs.coingecko.com/reference/nfts-id-market-chart.md): To query historical market data of a NFT collection, including floor price, market cap, and 24hr volume, by number of days away from now
+- [NFTs Collection Historical Chart Data by Contract Address](https://docs.coingecko.com/reference/nfts-contract-address-market-chart.md): To query historical market data of a NFT collection, including floor price, market cap, and 24hr volume, by number of days away from now based on the provided contract address
+- [NFTs Collection Tickers by ID](https://docs.coingecko.com/reference/nfts-id-tickers.md): To query the latest floor price and 24hr volume of a NFT collection, on each NFT marketplace, e.g. OpenSea and Blur
+- [Trending](https://docs.coingecko.com/reference/trending-overview.md): Trending coins, NFTs and categories by search volume on Coingecko in the last 24 hours.
+- [Trending Search List](https://docs.coingecko.com/reference/trending-search.md): To query trending search coins, NFTs and categories on Coingecko in the last 24 hours
+- [News & Insights](https://docs.coingecko.com/reference/news-and-insights-overview.md): Crypto news, guides and AI-generated coin insights published on Coingecko.
+- [Crypto News](https://docs.coingecko.com/reference/news.md): To query the latest crypto news and guides on Coingecko
+- [Coin Insights](https://docs.coingecko.com/reference/insights.md): To query the latest coin insights on Coingecko
+- [Global](https://docs.coingecko.com/reference/global-overview.md): Total crypto market cap, volume, DeFi dominance and historical global market cap charts.
+- [Crypto Global Market Data](https://docs.coingecko.com/reference/crypto-global.md): To query cryptocurrency global data including active cryptocurrencies, markets, total crypto market cap and etc
+- [Global DeFi Market Data](https://docs.coingecko.com/reference/global-defi.md): To query top 100 cryptocurrency global decentralized finance (DeFi) data including DeFi market cap, trading volume
+- [Global Market Cap Chart Data](https://docs.coingecko.com/reference/global-market-cap-chart.md): To query historical global market cap and volume data by number of days away from now
+- [Global Fear & Greed Chart Data](https://docs.coingecko.com/reference/global-fear-and-greed-chart.md): To query historical fear and greed data by number of days away from now
+- [Utility](https://docs.coingecko.com/reference/utility-overview.md): BTC exchange rates, API server status, and account credit and rate limit usage.
+- [BTC-to-Currency Exchange Rates](https://docs.coingecko.com/reference/exchange-rates.md): To query BTC exchange rates with other currencies
+- [API Server Status](https://docs.coingecko.com/reference/ping-server.md): To check the API server status
+- [API Usage](https://docs.coingecko.com/reference/api-usage.md): To monitor your account's API usage, including rate limits, monthly total credits, remaining credits, and more
+- [Onchain Price](https://docs.coingecko.com/reference/onchain-price-overview.md): Onchain token prices by contract address across every network GeckoTerminal indexes.
+- [Token Price by Token Addresses](https://docs.coingecko.com/reference/onchain-simple-price.md): To get token price based on the provided token contract address on a network
+- [Token Price by Token Addresses across Networks](https://docs.coingecko.com/reference/onchain-simple-price-multi.md): To get token prices based on the provided token contract addresses across multiple networks in a single request
+- [Onchain Search & ID Map](https://docs.coingecko.com/reference/onchain-search-and-id-map-overview.md): Search DEX pools and look up the network and DEX identifiers the onchain endpoints require.
+- [Search Pools & Tokens](https://docs.coingecko.com/reference/search-pools.md): To search for pools across all networks by pool address, token name, token symbol, or token contract address
+- [Networks List](https://docs.coingecko.com/reference/networks-list.md): To retrieve a list of all supported networks on GeckoTerminal
+- [DEXs List by Network](https://docs.coingecko.com/reference/dexes-list.md): To query all the supported decentralized exchanges (DEXs) based on the provided network on GeckoTerminal
+- [Onchain Pools](https://docs.coingecko.com/reference/onchain-pools-overview.md): DEX liquidity pool data by network, DEX, pool address or token address, with pool metadata.
+- [Specific Pool Data by Pool Address](https://docs.coingecko.com/reference/pool-address.md): To query the specific pool based on the provided network and pool address
+- [Multiple Pools Data by Pool Addresses](https://docs.coingecko.com/reference/pools-addresses.md): To query multiple pools based on the provided network and pool addresses
+- [Pool Tokens Info by Pool Address](https://docs.coingecko.com/reference/pool-token-info-contract-address.md): To query pool metadata (base and quote token details, image, socials, websites, description, contract address, etc.) based on a provided pool contract address on a network
+- [Top Pools by Network](https://docs.coingecko.com/reference/top-pools-network.md): To query all the top pools based on the provided network
+- [Top Pools by DEX](https://docs.coingecko.com/reference/top-pools-dex.md): To query all the top pools based on the provided network and decentralized exchange (DEX)
+- [Top Pools by Token Address](https://docs.coingecko.com/reference/top-pools-contract-address.md): To query top pools based on the provided token contract address on a network
+- [Megafilter for Pools](https://docs.coingecko.com/reference/pools-megafilter.md): To query pools based on various filters across all networks on GeckoTerminal
+- [Onchain New & Trending Pools](https://docs.coingecko.com/reference/onchain-new-and-trending-pools-overview.md): Newly created and trending DEX liquidity pools, across all networks or a single network.
+- [New Pools List](https://docs.coingecko.com/reference/latest-pools-list.md): To query all the latest pools across all networks on GeckoTerminal
+- [New Pools by Network](https://docs.coingecko.com/reference/latest-pools-network.md): To query all the latest pools based on the provided network
+- [Trending Pools List](https://docs.coingecko.com/reference/trending-pools-list.md): To query all the trending pools across all networks on GeckoTerminal
+- [Trending Pools by Network](https://docs.coingecko.com/reference/trending-pools-network.md): To query the trending pools based on the provided network
+- [Trending Search Pools](https://docs.coingecko.com/reference/trending-search-pools.md): To query all the trending search pools across all networks on GeckoTerminal
+- [Onchain Tokens](https://docs.coingecko.com/reference/onchain-tokens-overview.md): Onchain token data, metadata and socials by contract address, for one or many tokens.
+- [Token Data by Token Address](https://docs.coingecko.com/reference/token-data-contract-address.md): To query specific token data based on the provided token contract address on a network
+- [Tokens Data by Token Addresses](https://docs.coingecko.com/reference/tokens-data-contract-addresses.md): To query multiple tokens data based on the provided token contract addresses on a network
+- [Tokens Data by Token Addresses across Networks](https://docs.coingecko.com/reference/tokens-data-contract-addresses-multi.md): To query multiple tokens data based on the provided token contract addresses across multiple networks in a single request
+- [Token Info by Token Address](https://docs.coingecko.com/reference/token-info-contract-address.md): To query token metadata (name, symbol, Coingecko ID, image, socials, websites, description, etc.) based on a provided token contract address on a network
+- [Most Recently Updated Tokens List](https://docs.coingecko.com/reference/tokens-info-recent-updated.md): To query 100 most recently updated tokens info of a specific network or across all networks on GeckoTerminal
+- [Onchain Charts](https://docs.coingecko.com/reference/onchain-charts-overview.md): OHLCV candlestick charts for DEX pools and tokens, from second to day timeframes.
+- [Pool OHLCV Chart by Pool Address](https://docs.coingecko.com/reference/pool-ohlcv-contract-address.md): To get the OHLCV chart (Open, High, Low, Close, Volume) of a pool based on the provided pool address on a network
+- [Token OHLCV Chart by Token Address](https://docs.coingecko.com/reference/token-ohlcv-token-address.md): To get the OHLCV chart (Open, High, Low, Close, Volume) of a token based on the provided token address on a network
+- [Onchain Trades & Liquidity Events](https://docs.coingecko.com/reference/onchain-trades-overview.md): DEX trade history for a pool or token, a pool's liquidity events and a token's top traders.
+- [Trades by Pool Address](https://docs.coingecko.com/reference/pool-trades-contract-address.md): To query the trades based on the provided pool address
+- [Trades within Time Range by Pool Address](https://docs.coingecko.com/reference/pool-trades-contract-address-range.md): To query the trades within a range of timestamp based on the provided pool address
+- [Liquidity Events by Pool Address](https://docs.coingecko.com/reference/pool-liquidity-events-contract-address.md): To query the add and remove liquidity events based on the provided pool address
+- [Trades by Token Address](https://docs.coingecko.com/reference/token-trades-contract-address.md): To query the trades, across all pools, based on the provided token contract address on a network
+- [Trades within Time Range by Token Address](https://docs.coingecko.com/reference/token-trades-contract-address-range.md): To query the trades, across all pools, within a range of timestamp based on the provided token contract address on a network
+- [Top Token Traders by Token Address](https://docs.coingecko.com/reference/top-token-traders-token-address.md): To query top token traders based on the provided token contract address on a network
+- [Onchain Wallets](https://docs.coingecko.com/reference/onchain-wallets-overview.md): Token balances, trades, PnL and raw token transfers for any wallet address, with USD value and liquidity per holding across multiple networks.
+- [Token Balances by Wallet Address](https://docs.coingecko.com/reference/wallet-token-balances.md): To query the token balances of a wallet address across networks
+- [Token Transfers by Wallet Address](https://docs.coingecko.com/reference/wallet-token-transfers.md): To query the token transfers of a wallet address on a network
+- [Trades by Wallet Address](https://docs.coingecko.com/reference/wallet-trades.md): To query the trades of a wallet address on a network
+- [PnL by Wallet Address](https://docs.coingecko.com/reference/wallet-pnl.md): To query the PnL of a wallet address across networks
+- [Onchain Holders](https://docs.coingecko.com/reference/onchain-holders-overview.md): Top token holders and historical holder count for any onchain token.
+- [Top Token Holders by Token Address](https://docs.coingecko.com/reference/top-token-holders-token-address.md): To query top token holders based on the provided token contract address on a network
+- [Historical Token Holders Chart by Token Address](https://docs.coingecko.com/reference/token-holders-chart-token-address.md): To get the historical token holders chart based on the provided token contract address on a network
+- [Onchain Categories](https://docs.coingecko.com/reference/onchain-categories-overview.md): GeckoTerminal onchain categories and the DEX pools within each category.
+- [Categories List](https://docs.coingecko.com/reference/categories-list.md): To query all the supported categories on GeckoTerminal
+- [Pools by Category ID](https://docs.coingecko.com/reference/pools-category.md): To query all the pools based on the provided category ID
+- [Endpoint Overview](https://docs.coingecko.com/demo/reference/endpoint-overview.md): Complete list of endpoints available in the Demo / Keyless API
+- [Authentication (Demo API)](https://docs.coingecko.com/demo/reference/authentication.md): How to authenticate requests to the Coingecko Demo API
+- [Price](https://docs.coingecko.com/demo/reference/price-overview.md): Current prices for coins and tokens by ID, symbol, name, or contract address.
+- [Coin Price by IDs, Symbols, or Names](https://docs.coingecko.com/demo/reference/simple-price.md): To query the prices of one or more coins by using their unique Coin API IDs, symbols, or names
+- [Coin Price by Token Addresses](https://docs.coingecko.com/demo/reference/simple-token-price.md): To query one or more token prices by using their token contract addresses
+- [Search & ID Map](https://docs.coingecko.com/demo/reference/search-and-id-map-overview.md): Search coins, categories and markets, and look up the coin, asset platform and currency IDs other endpoints require.
+- [Search Queries](https://docs.coingecko.com/demo/reference/search-data.md): To search for coins, categories and markets listed on Coingecko
+- [Coins List](https://docs.coingecko.com/demo/reference/coins-list.md): To query all the supported coins on Coingecko with coin ID, name and symbol
+- [Asset Platforms List](https://docs.coingecko.com/demo/reference/asset-platforms-list.md): To query all the supported asset platforms (blockchain networks) on Coingecko
+- [Token Lists by Asset Platform ID](https://docs.coingecko.com/demo/reference/token-lists.md): To get full list of tokens of a blockchain network (asset platform) that is supported by [Ethereum token list standard](https://tokenlists.org/)
+- [Currencies List](https://docs.coingecko.com/demo/reference/simple-supported-currencies.md): To query all the supported currencies on Coingecko
+- [Coins](https://docs.coingecko.com/demo/reference/coins-overview.md): Coin metadata, market data, tickers, historical snapshots, new listings and top gainers and losers.
+- [Coins List with Market Data](https://docs.coingecko.com/demo/reference/coins-markets.md): To query all the supported coins with price, market cap, volume and market related data
+- [Coin Data by ID](https://docs.coingecko.com/demo/reference/coins-id.md): To query all the metadata (image, websites, socials, description, contract address, etc.) and market data (price, ATH, exchange tickers, etc.) of a coin based on a particular coin ID
+- [Coin Data by Token Address](https://docs.coingecko.com/demo/reference/coins-contract-address.md): To query all the metadata (image, websites, socials, description, contract address, etc.) and market data (price, ATH, exchange tickers, etc.) of a coin based on an asset platform and a particular token contract address
+- [Coin Tickers by ID](https://docs.coingecko.com/demo/reference/coins-id-tickers.md): To query the coin tickers on both centralized exchange (CEX) and decentralized exchange (DEX) based on a particular coin ID
+- [Coin Historical Data by ID](https://docs.coingecko.com/demo/reference/coins-id-history.md): To query the historical data (price, market cap, 24hrs volume, etc.) at a given date for a coin based on a particular coin ID
+- [Coin Charts](https://docs.coingecko.com/demo/reference/coin-charts-overview.md): Historical price, market cap, volume, OHLC and supply charts for any coin, by coin ID or token contract address.
+- [Coin Historical Chart Data by ID](https://docs.coingecko.com/demo/reference/coins-id-market-chart.md): To get the historical chart data of a coin including time in UNIX, price, market cap and 24hrs volume based on particular coin ID
+- [Coin Historical Chart Data within Time Range by ID](https://docs.coingecko.com/demo/reference/coins-id-market-chart-range.md): To get the historical chart data of a coin within certain time range in UNIX along with price, market cap and 24hrs volume based on particular coin ID
+- [Coin Historical Chart Data by Token Address](https://docs.coingecko.com/demo/reference/contract-address-market-chart.md): To get the historical chart data including time in UNIX, price, market cap and 24hrs volume based on asset platform and particular token contract address
+- [Coin Historical Chart Data within Time Range by Token Address](https://docs.coingecko.com/demo/reference/contract-address-market-chart-range.md): To get the historical chart data within certain time range in UNIX along with price, market cap and 24hrs volume based on asset platform and particular token contract address
+- [Coin OHLC Chart by ID](https://docs.coingecko.com/demo/reference/coins-id-ohlc.md): To get the OHLC chart (Open, High, Low, Close) of a coin based on particular coin ID
+- [Categories](https://docs.coingecko.com/demo/reference/categories-overview.md): Coin categories and their aggregate market cap and volume, for filtering coins by sector.
+- [Coins Categories List](https://docs.coingecko.com/demo/reference/coins-categories-list.md): To query all the supported coins categories on Coingecko
+- [Coins Categories List with Market Data](https://docs.coingecko.com/demo/reference/coins-categories.md): To query all the coins categories with market data (market cap, volume, etc.) on Coingecko
+- [Real World Assets (RWA)](https://docs.coingecko.com/demo/reference/rwa-overview.md): Aggregated onchain market data for tokenized stocks, commodities and ETFs, their tokens and issuers.
+- [RWA List](https://docs.coingecko.com/demo/reference/rwas-list.md): To query all the supported real world assets (RWAs) on Coingecko with RWA ID, name and symbol
+- [RWA List with Market Data](https://docs.coingecko.com/demo/reference/rwas-markets.md): To query all the supported RWAs with price, market cap, volume and market related data
+- [RWA Data by ID](https://docs.coingecko.com/demo/reference/rwas-id.md): To query all the metadata, market data and tokens of a RWA based on a particular RWA ID
+- [RWA Issuers List](https://docs.coingecko.com/demo/reference/rwas-issuers-list.md): To query all the supported RWA issuers on Coingecko
+- [RWA Issuer Data by ID](https://docs.coingecko.com/demo/reference/rwas-issuers-id.md): To query the market data (market cap, volume, etc.) and tokens of an issuer based on a particular issuer ID
+- [Exchanges](https://docs.coingecko.com/demo/reference/exchanges-overview.md): Centralized exchange data, trading pairs and tickers, and historical exchange volume in BTC.
+- [Exchanges List](https://docs.coingecko.com/demo/reference/exchanges-list.md): To query all the supported exchanges with ID and name
+- [Exchanges List with Data](https://docs.coingecko.com/demo/reference/exchanges.md): To query all the supported exchanges with exchanges' data (ID, name, country, etc.) that have active trading volumes on Coingecko
+- [Exchange Data by ID](https://docs.coingecko.com/demo/reference/exchanges-id.md): To query exchange's data (name, year established, country, etc.), exchange volume in BTC and top 100 tickers based on exchange's ID
+- [Exchange Tickers by ID](https://docs.coingecko.com/demo/reference/exchanges-id-tickers.md): To query exchange's tickers based on exchange's ID
+- [Exchange Volume Chart by ID](https://docs.coingecko.com/demo/reference/exchanges-id-volume-chart.md): To query the historical volume chart data with time in UNIX and trading volume data in BTC based on exchange's ID
+- [Derivatives](https://docs.coingecko.com/demo/reference/derivatives-overview.md): Derivatives exchanges, perpetual and futures tickers, open interest and trading volume.
+- [Derivatives Exchanges List](https://docs.coingecko.com/demo/reference/derivatives-exchanges-list.md): To query all the supported derivatives exchanges with ID and name on Coingecko
+- [Derivatives Tickers List](https://docs.coingecko.com/demo/reference/derivatives-tickers.md): To query all the tickers from derivatives exchanges on Coingecko
+- [Derivatives Underlying Assets List](https://docs.coingecko.com/demo/reference/derivatives-underlyings-list.md): To query all the supported derivatives underlying assets with ID, name, symbol and underlying type
+- [Derivatives Exchanges List with Data](https://docs.coingecko.com/demo/reference/derivatives-exchanges.md): To query all the derivatives exchanges with related data (ID, name, open interest, ...) on Coingecko
+- [Derivatives Exchange Data by ID](https://docs.coingecko.com/demo/reference/derivatives-exchanges-id.md): To query the derivatives exchange's related data (name, open interest, trade volume, ...) based on the exchange's ID
+- [Public Treasury](https://docs.coingecko.com/demo/reference/public-treasury-overview.md): Bitcoin and crypto holdings of public companies and governments, with holding charts and transaction history.
+- [Entities List](https://docs.coingecko.com/demo/reference/entities-list.md): To query all the supported entities on Coingecko with entity ID, name, symbol, country, and FIGI
+- [Crypto Treasury Holdings by Coin ID](https://docs.coingecko.com/demo/reference/companies-public-treasury.md): To query public companies' and governments' cryptocurrency holdings by coin ID
+- [Crypto Treasury Holdings by Entity ID](https://docs.coingecko.com/demo/reference/public-treasury-entity.md): To query public companies' and governments' cryptocurrency holdings by entity ID
+- [Crypto Treasury Holdings Historical Chart Data by ID](https://docs.coingecko.com/demo/reference/public-treasury-entity-chart.md): To query historical cryptocurrency holdings chart of public companies and governments by entity ID and coin ID
+- [Crypto Treasury Transaction History by Entity ID](https://docs.coingecko.com/demo/reference/public-treasury-transaction-history.md): To query public companies' and governments' cryptocurrency transaction history by entity ID
+- [NFTs](https://docs.coingecko.com/demo/reference/nfts-overview.md): NFT collection floor price, market cap, 24h volume, marketplace tickers and historical charts.
+- [NFTs List](https://docs.coingecko.com/demo/reference/nfts-list.md): To query all supported NFTs with ID, contract address, name, asset platform ID and symbol on Coingecko
+- [NFTs Collection Data by ID](https://docs.coingecko.com/demo/reference/nfts-id.md): To query all the NFT data (name, floor price, 24hr volume, ...) based on the NFT collection ID
+- [NFTs Collection Data by Contract Address](https://docs.coingecko.com/demo/reference/nfts-contract-address.md): To query all the NFT data (name, floor price, 24hr volume, ...) based on the NFT collection contract address and respective asset platform
+- [Trending](https://docs.coingecko.com/demo/reference/trending-overview.md): Trending coins, NFTs and categories by search volume on Coingecko in the last 24 hours.
+- [Trending Search List](https://docs.coingecko.com/demo/reference/trending-search.md): To query trending search coins, NFTs and categories on Coingecko in the last 24 hours
+- [Global](https://docs.coingecko.com/demo/reference/global-overview.md): Total crypto market cap, volume, DeFi dominance and historical global market cap charts.
+- [Crypto Global Market Data](https://docs.coingecko.com/demo/reference/crypto-global.md): To query cryptocurrency global data including active cryptocurrencies, markets, total crypto market cap and etc
+- [Global DeFi Market Data](https://docs.coingecko.com/demo/reference/global-defi.md): To query top 100 cryptocurrency global decentralized finance (DeFi) data including DeFi market cap, trading volume
+- [Utility](https://docs.coingecko.com/demo/reference/utility-overview.md): BTC exchange rates, API server status, and account credit and rate limit usage.
+- [BTC-to-Currency Exchange Rates](https://docs.coingecko.com/demo/reference/exchange-rates.md): To query BTC exchange rates with other currencies
+- [API Server Status](https://docs.coingecko.com/demo/reference/ping-server.md): To check the API server status
+- [Onchain Price](https://docs.coingecko.com/demo/reference/onchain-price-overview.md): Onchain token prices by contract address across every network GeckoTerminal indexes.
+- [Token Price by Token Addresses](https://docs.coingecko.com/demo/reference/onchain-simple-price.md): To get token price based on the provided token contract address on a network
+- [Onchain Search & ID Map](https://docs.coingecko.com/demo/reference/onchain-search-and-id-map-overview.md): Search DEX pools and look up the network and DEX identifiers the onchain endpoints require.
+- [Search Pools & Tokens](https://docs.coingecko.com/demo/reference/search-pools.md): To search for pools across all networks by pool address, token name, token symbol, or token contract address
+- [Networks List](https://docs.coingecko.com/demo/reference/networks-list.md): To retrieve a list of all supported networks on GeckoTerminal
+- [DEXs List by Network](https://docs.coingecko.com/demo/reference/dexes-list.md): To query all the supported decentralized exchanges (DEXs) based on the provided network on GeckoTerminal
+- [Onchain Pools](https://docs.coingecko.com/demo/reference/onchain-pools-overview.md): DEX liquidity pool data by network, DEX, pool address or token address, with pool metadata.
+- [Specific Pool Data by Pool Address](https://docs.coingecko.com/demo/reference/pool-address.md): To query the specific pool based on the provided network and pool address
+- [Multiple Pools Data by Pool Addresses](https://docs.coingecko.com/demo/reference/pools-addresses.md): To query multiple pools based on the provided network and pool addresses
+- [Pool Tokens Info by Pool Address](https://docs.coingecko.com/demo/reference/pool-token-info-contract-address.md): To query pool metadata (base and quote token details, image, socials, websites, description, contract address, etc.) based on a provided pool contract address on a network
+- [Top Pools by Network](https://docs.coingecko.com/demo/reference/top-pools-network.md): To query all the top pools based on the provided network
+- [Top Pools by DEX](https://docs.coingecko.com/demo/reference/top-pools-dex.md): To query all the top pools based on the provided network and decentralized exchange (DEX)
+- [Top Pools by Token Address](https://docs.coingecko.com/demo/reference/top-pools-contract-address.md): To query top pools based on the provided token contract address on a network
+- [Onchain New & Trending Pools](https://docs.coingecko.com/demo/reference/onchain-new-and-trending-pools-overview.md): Newly created and trending DEX liquidity pools, across all networks or a single network.
+- [New Pools List](https://docs.coingecko.com/demo/reference/latest-pools-list.md): To query all the latest pools across all networks on GeckoTerminal
+- [New Pools by Network](https://docs.coingecko.com/demo/reference/latest-pools-network.md): To query all the latest pools based on the provided network
+- [Trending Pools List](https://docs.coingecko.com/demo/reference/trending-pools-list.md): To query all the trending pools across all networks on GeckoTerminal
+- [Trending Pools by Network](https://docs.coingecko.com/demo/reference/trending-pools-network.md): To query the trending pools based on the provided network
+- [Onchain Tokens](https://docs.coingecko.com/demo/reference/onchain-tokens-overview.md): Onchain token data, metadata and socials by contract address, for one or many tokens.
+- [Token Data by Token Address](https://docs.coingecko.com/demo/reference/token-data-contract-address.md): To query specific token data based on the provided token contract address on a network
+- [Tokens Data by Token Addresses](https://docs.coingecko.com/demo/reference/tokens-data-contract-addresses.md): To query multiple tokens data based on the provided token contract addresses on a network
+- [Token Info by Token Address](https://docs.coingecko.com/demo/reference/token-info-contract-address.md): To query token metadata (name, symbol, Coingecko ID, image, socials, websites, description, etc.) based on a provided token contract address on a network
+- [Most Recently Updated Tokens List](https://docs.coingecko.com/demo/reference/tokens-info-recent-updated.md): To query 100 most recently updated tokens info of a specific network or across all networks on GeckoTerminal
+- [Onchain Charts](https://docs.coingecko.com/demo/reference/onchain-charts-overview.md): OHLCV candlestick charts for DEX pools and tokens, from second to day timeframes.
+- [Pool OHLCV Chart by Pool Address](https://docs.coingecko.com/demo/reference/pool-ohlcv-contract-address.md): To get the OHLCV chart (Open, High, Low, Close, Volume) of a pool based on the provided pool address on a network
+- [Onchain Trades](https://docs.coingecko.com/demo/reference/onchain-trades-overview.md): DEX trade history for a pool or token, plus a token's top traders.
+- [Trades by Pool Address](https://docs.coingecko.com/demo/reference/pool-trades-contract-address.md): To query the trades based on the provided pool address
+- [WebSocket](https://docs.coingecko.com/websocket/index.md): Stream real-time crypto data with Coingecko WebSockets
+- [CGSimplePrice](https://docs.coingecko.com/websocket/cgsimpleprice.md): Real-time coin price updates by Coingecko coin IDs
+- [OnchainSimpleTokenPrice](https://docs.coingecko.com/websocket/onchainsimpletokenprice.md): Real-time onchain token price updates by network and token address
+- [OnchainOHLCV](https://docs.coingecko.com/websocket/onchainohlcv.md): Real-time onchain OHLCV candlestick updates by pool address
+- [OnchainTrade](https://docs.coingecko.com/websocket/onchaintrade.md): Real-time onchain DEX trade updates by pool address
+- [OnchainPoolStats](https://docs.coingecko.com/websocket/onchainpoolstats.md): Real-time rolling buy/sell stats by pool address
+- [Webhooks](https://docs.coingecko.com/webhooks/index.md): Get notified instantly when events happen on Coingecko — no polling required
+- [cg.coin.info.updated](https://docs.coingecko.com/webhooks/cg-coin-info-updated.md): Triggered when core coin information is updated on Coingecko
+- [cg.coin.price.moved](https://docs.coingecko.com/webhooks/cg-coin-price-moved.md): Triggered when a coin in the top 100 by market cap makes a significant price move
+- [cg.coin.listed](https://docs.coingecko.com/webhooks/cg-coin-listed.md): Triggered when a new token is indexed and listed on Coingecko
+- [cg.coin.exchange.added](https://docs.coingecko.com/webhooks/cg-coin-exchange-added.md): Triggered when a coin is newly tracked on an exchange by Coingecko
+- [Changelog](https://docs.coingecko.com/changelog.md): Product updates and announcements
+
+## OpenAPI Specs
+
+- [demo-api](/openapi-specs/demo-api.json)
+- [pro-api](/openapi-specs/pro-api.json)
+
+## AsyncAPI Specs
+
+- [asyncapi](/websocket/asyncapi.json)
+
+## Optional
+
+- [Coingecko API](https://www.coingecko.com/en/api)
+- [Enterprise](https://www.coingecko.com/en/api/enterprise)
+- [Case Studies](https://www.coingecko.com/en/api/case-studies)
+- [Newsletter](https://newsletter.coingecko.com/landing/api_updates_subscribe)
+- [Feedback](https://tally.so/r/kdQKeZ)
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

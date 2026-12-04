@@ -1,0 +1,45 @@
+{
+ "note": "keyless /coins/list?include_platform=true on 2026-12-04: 21071 coins, 7021 with solana address; first 5 solana rows",
+ "rows": [
+  {
+   "id": "01112131415161718192021222324252-token",
+   "symbol": "1234567891",
+   "name": "01112131415161718192021222324252",
+   "platforms": {
+    "solana": "F9JkmcR9oXaV5kZJKbz75ZqiYRVnAwgcBJXj8JRzpump"
+   }
+  },
+  {
+   "id": "0x-2",
+   "symbol": "0x",
+   "name": "0x",
+   "platforms": {
+    "solana": "CMx1EUTXhnUKYF5xYMCSkDmJfvRSD7a4iwayW1DVpump"
+   }
+  },
+  {
+   "id": "100xdarren",
+   "symbol": "100x",
+   "name": "100xDarren",
+   "platforms": {
+    "solana": "EaK5BoVLiGovVu1JNXJDguMtQyMid3zBX4xWVqhZpump"
+   }
+  },
+  {
+   "id": "10-figs",
+   "symbol": "figs",
+   "name": "10 figs",
+   "platforms": {
+    "solana": "DpeJ6CkihBJzSNvgMcB9e56NT6Qiu2HL3nAGwYWUJESt"
+   }
+  },
+  {
+   "id": "10m-mcap-before-valentines",
+   "symbol": "valentines",
+   "name": "10M MCAP BEFORE VALENTINES",
+   "platforms": {
+    "solana": "eLER748CTmFwiBiuU7nkz8iZQcaeV1KYc6AwZUipump"
+   }
+  }
+ ]
+}

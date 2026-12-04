@@ -1,0 +1,1 @@
+{"request":"GET https://api.coingecko.com/api/v3/coins/safemoon/history?date=01-01-2022 (keyless, 2026-12-04)","http":401,"reply":{"status":{"timestamp":"2026-12-04T15:58:20.558Z","error_code":10005,"error_message":"InActive coin data access is only available for pro-api users only, please subscribe to paid plan here: https://www.coingecko.com/en/api/pricing"}}}
