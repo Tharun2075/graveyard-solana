@@ -1,0 +1,149 @@
+// Read-only Solana JSON-RPC over plain fetch (3 methods). No signing method exists in this module.
+// REUSE: raw fetch JSON-RPC instead of @solana/kit: three read calls do not justify a dependency in the browser bundle.
+
+export const DEFAULT_RPC = "https://api.mainnet-beta.solana.com";
+export const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+/** Token-2022 (many pump.fun-era mints). Checked 2026-12-04: owner of 9 of 100 inactive Solana mints sampled. */
+export const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+export const TOKEN_PROGRAMS = [TOKEN_PROGRAM, TOKEN_2022_PROGRAM] as const;
+
+/** One entry of getTokenAccountsByOwner (jsonParsed), the fields replay reads. */
+export interface RpcTokenAccount {
+  pubkey: string;
+  account: {
+    owner?: string;
+    data: {
+      program?: string;
+      parsed: {
+        type?: string;
+        info: {
+          mint: string;
+          owner: string;
+          state?: string;
+          tokenAmount: { amount: string; decimals: number; uiAmount?: number | null; uiAmountString?: string };
+        };
+      };
+    };
+  };
+}
+
+export interface RpcSignature {
+  signature: string;
+  slot?: number;
+  blockTime: number | null;
+  err?: unknown;
+}
+
+/** The read-only surface replay needs. Live RPC and the cached sample wallet both implement it. */
+export interface WalletRpc {
+  readonly endpoint: string;
+  getTokenAccountsByOwner(owner: string, programId: string): Promise<RpcTokenAccount[]>;
+  getSignaturesForAddress(address: string, limit: number): Promise<RpcSignature[]>;
+}
+
+/** HTTP-level refusal (403 / 429 / other). `status` drives the cached fallback. */
+export class RpcHttpError extends Error {
+  readonly status: number;
+  readonly method: string;
+  constructor(status: number, method: string) {
+    super(`Solana RPC ${method}: HTTP ${status}`);
+    this.status = status;
+    this.method = method;
+    this.name = "RpcHttpError";
+  }
+}
+
+export class RpcError extends Error {
+  readonly code: number | undefined;
+  readonly method: string;
+  constructor(code: number | undefined, method: string, message: string) {
+    super(`Solana RPC ${method}: ${message}`);
+    this.code = code;
+    this.method = method;
+    this.name = "RpcError";
+  }
+}
+
+export interface HttpRpcOptions {
+  endpoint?: string;
+  /** Requests per second across all calls of this client. Default 4 (public RPC is strict). */
+  ratePerSec?: number;
+  fetch?: typeof fetch;
+  /** Injected clock for tests. */
+  sleep?: (ms: number) => Promise<void>;
+}
+
+export class HttpRpc implements WalletRpc {
+  readonly endpoint: string;
+  private readonly gapMs: number;
+  private readonly doFetch: typeof fetch;
+  private readonly sleep: (ms: number) => Promise<void>;
+  private next = 0;
+  private id = 0;
+
+  constructor(opts: HttpRpcOptions = {}) {
+    this.endpoint = opts.endpoint ?? DEFAULT_RPC;
+    this.gapMs = 1000 / (opts.ratePerSec ?? 4);
+    this.doFetch = opts.fetch ?? ((...a) => fetch(...a));
+    this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+  }
+
+  private async call<T>(method: string, params: unknown[]): Promise<T> {
+    const now = Date.now();
+    const wait = Math.max(0, this.next - now);
+    this.next = Math.max(now, this.next) + this.gapMs;
+    if (wait > 0) await this.sleep(wait);
+    const res = await this.doFetch(this.endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: ++this.id, method, params }),
+    });
+    if (!res.ok) throw new RpcHttpError(res.status, method);
+    const body = (await res.json()) as { result?: T; error?: { code?: number; message?: string } };
+    if (body.error) throw new RpcError(body.error.code, method, body.error.message ?? "error");
+    return body.result as T;
+  }
+
+  async getTokenAccountsByOwner(owner: string, programId: string): Promise<RpcTokenAccount[]> {
+    const r = await this.call<{ value: RpcTokenAccount[] }>("getTokenAccountsByOwner", [
+      owner,
+      { programId },
+      { encoding: "jsonParsed", commitment: "confirmed" },
+    ]);
+    return r.value;
+  }
+
+  async getSignaturesForAddress(address: string, limit: number): Promise<RpcSignature[]> {
+    return this.call<RpcSignature[]>("getSignaturesForAddress", [address, { limit, commitment: "confirmed" }]);
+  }
+}
+
+/** Cached RPC answers for one wallet (public/sample-wallet/wallet.json). */
+export interface CachedWallet {
+  address: string;
+  /** ISO time the answers were fetched. Shown as "cached on <date>", never as live. */
+  fetchedAt: string;
+  endpoint: string;
+  why?: string;
+  tokenAccounts: Record<string, RpcTokenAccount[]>;
+  /** Token account -> getSignaturesForAddress answer (trimmed fields). */
+  signatures: Record<string, RpcSignature[]>;
+  signatureLimit: number;
+}
+
+/** Serves a CachedWallet through the WalletRpc surface, so live and cached replays share one code path. */
+export class CachedRpc implements WalletRpc {
+  readonly endpoint: string;
+  readonly cached: CachedWallet;
+  constructor(cached: CachedWallet) {
+    this.cached = cached;
+    this.endpoint = `cache:${cached.endpoint}`;
+  }
+  async getTokenAccountsByOwner(owner: string, programId: string): Promise<RpcTokenAccount[]> {
+    if (owner !== this.cached.address) throw new Error(`cached wallet is ${this.cached.address}, not ${owner}`);
+    return this.cached.tokenAccounts[programId] ?? [];
+  }
+  async getSignaturesForAddress(address: string, limit: number): Promise<RpcSignature[]> {
+    return (this.cached.signatures[address] ?? []).slice(0, limit);
+  }
+}
