@@ -50,6 +50,26 @@ describe("token-ohlcv Function", () => {
     expect(seen).toEqual([]);
   });
 
+  it("rounds before down to the UTC day (shared cache key), rejects out-of-range before, short mints and cross-site callers", async () => {
+    const cache = memCache();
+    const { d, seen, settle } = deps(() => new Response(JSON.stringify(OK_BODY)), cache);
+    d.now = () => 1_764_900_000_000;
+    await handleTokenOhlcv(req(`?mint=${MINT}&before=1764806401`), env, d);
+    await settle();
+    const again = await handleTokenOhlcv(req(`?mint=${MINT}&before=1764890000`), env, d); // same day, later time
+    expect(again.headers.get("x-graveyard-cache")).toBe("HIT");
+    expect(seen).toHaveLength(1);
+    expect(new URL(seen[0]!.url).searchParams.get("before_timestamp")).toBe("1764806400");
+    for (const b of ["1577836799", "1764900000000", "2000000000", "0"]) {
+      expect((await handleTokenOhlcv(req(`?mint=${MINT}&before=${b}`), env, d)).status, b).toBe(400);
+    }
+    const mint31 = "1".repeat(31); // 31 zero bytes, 31 chars
+    expect((await handleTokenOhlcv(req(`?mint=${mint31}`), env, d)).status).toBe(400);
+    expect((await handleTokenOhlcv(req(`?mint=${MINT}`, { headers: { "sec-fetch-site": "cross-site" } }), env, d)).status).toBe(403);
+    expect((await handleTokenOhlcv(req(`?mint=${MINT}`, { headers: { "sec-fetch-site": "same-origin" } }), env, d)).status).toBe(200);
+    expect(seen).toHaveLength(2);
+  });
+
   it("rejects non-GET methods", async () => {
     const { d } = deps(() => new Response("{}"));
     expect((await handleTokenOhlcv(req(`?mint=${MINT}`, { method: "POST", body: "x" }), env, d)).status).toBe(405);
