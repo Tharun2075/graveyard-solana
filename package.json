@@ -1,0 +1,22 @@
+{
+  "name": "graveyard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solana DEX backtester that keeps the dead coins: survivors-only vs full universe.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "backtest": "node cli.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

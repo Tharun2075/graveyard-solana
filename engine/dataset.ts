@@ -1,0 +1,90 @@
+import { dayIndex, dayToDate, msToDay } from "./dates.ts";
+import type { Dataset, Fault, PriceEntry, RawDataset } from "./types.ts";
+
+/**
+ * Turn the four public/data files into arrays the backtest can index by day.
+ * No coin is ever removed here: a coin without prices keeps an all-NaN row,
+ * and every fetch_failed / dup case becomes a fault row.
+ */
+export function loadDataset(raw: RawDataset): Dataset {
+  const { version, universe } = raw;
+  if (!version?.window?.start || !version.window.end) throw new Error("version.json: window.start/end missing");
+  const start = version.window.start;
+  const end = version.window.end;
+  const days = dayIndex(start, end) + 1;
+  if (days <= 0) throw new Error(`version.json: window end ${end} before start ${start}`);
+  const loadFaults: Fault[] = [];
+
+  const closes: Float64Array[] = [];
+  const firstDay: number[] = [];
+  const lastDay: number[] = [];
+  for (let i = 0; i < universe.length; i++) {
+    const coin = universe[i]!;
+    const row = new Float64Array(days).fill(NaN);
+    const entry = priceEntry(raw.prices, i);
+    if (entry && entry.length > 0) {
+      if (Array.isArray(entry[0])) {
+        // Raw [timestamp|date, close] pairs: dedupe on (coin, UTC day), keep the last point.
+        const hits = new Set<number>();
+        const removedOn = new Map<number, number>();
+        for (const pair of entry as [number | string, number | null][]) {
+          const [t, close] = pair;
+          const d = typeof t === "number" ? msToDay(start, t) : dayIndex(start, t);
+          if (d < 0 || d >= days) continue;
+          if (hits.has(d)) removedOn.set(d, (removedOn.get(d) ?? 0) + 1);
+          hits.add(d);
+          row[d] = close == null ? NaN : close;
+        }
+        for (const [d, removed] of removedOn) {
+          const date = dayToDate(start, d);
+          loadFaults.push({ kind: "dup", coin: coin.id, date, text: `dup ${coin.id} ${date} (${removed} removed)` });
+        }
+      } else {
+        const flat = entry as (number | null)[];
+        const offset = flat[0] ?? 0;
+        for (let k = 1; k < flat.length; k++) {
+          const d = offset + k - 1;
+          if (d < 0 || d >= days) continue;
+          const v = flat[k];
+          row[d] = v == null ? NaN : v;
+        }
+      }
+    }
+    let f = -1;
+    let l = -1;
+    for (let d = 0; d < days; d++) {
+      if (!Number.isNaN(row[d]!)) {
+        if (f < 0) f = d;
+        l = d;
+      }
+    }
+    closes.push(row);
+    firstDay.push(f);
+    lastDay.push(l);
+  }
+
+  // Dedupe counts the pipeline already applied (raw API duplicates never reach the shipped file).
+  for (const dup of version.dups ?? []) {
+    loadFaults.push({ kind: "dup", coin: dup.id, date: dup.date, text: `dup ${dup.id} ${dup.date} (${dup.removed} removed)` });
+  }
+  for (const ff of version.fetch_failed ?? []) {
+    const reason = ff.reason ?? "fetch failed";
+    loadFaults.push({ kind: "fetch_failed", coin: ff.id, text: `fetch_failed ${ff.id} (${reason})` });
+  }
+
+  const ranks = new Map<number, { volume: number[]; market_cap: number[] }>();
+  const rankRows = Array.isArray(raw.ranks)
+    ? raw.ranks.map((r) => [r.date, r] as const)
+    : Object.entries(raw.ranks);
+  for (const [date, r] of rankRows) {
+    ranks.set(dayIndex(start, date), { volume: r.volume ?? [], market_cap: r.market_cap ?? [] });
+  }
+
+  const incomplete = Boolean(version.incomplete) || (version.fetch_failed?.length ?? 0) > 0;
+  return { version, start, end, days, universe, closes, firstDay, lastDay, ranks, loadFaults, incomplete };
+}
+
+function priceEntry(prices: RawDataset["prices"], i: number): PriceEntry {
+  if (Array.isArray(prices)) return prices[i] ?? null;
+  return prices[String(i)] ?? null;
+}

@@ -1,0 +1,5 @@
+[
+  {"i": 0, "id": "coin-a", "symbol": "AAA", "name": "Coin A", "addr": "AaaA1111111111111111111111111111111111111111", "status": "active", "first_date": "2025-01-05", "death_date": null, "death_price": null, "death_reason": null, "onchain_last_date": null, "source": "cg"},
+  {"i": 1, "id": "coin-b", "symbol": "BBB", "name": "Coin B", "addr": "BbbB1111111111111111111111111111111111111111", "status": "active", "first_date": "2025-01-05", "death_date": null, "death_price": null, "death_reason": null, "onchain_last_date": null, "source": "cg"},
+  {"i": 2, "id": "coin-c", "symbol": "CCC", "name": "Coin C", "addr": "CccC1111111111111111111111111111111111111111", "status": "inactive", "first_date": "2025-01-05", "death_date": "2025-01-09", "death_price": 0.5, "death_reason": "delisted", "death_basis": "zombie", "onchain_last_date": null, "source": "cg"}
+]

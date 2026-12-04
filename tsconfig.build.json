@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "declaration": true,
+    "outDir": "dist/engine",
+    "rootDir": "engine",
+    "types": []
+  },
+  "include": ["engine/**/*.ts"]
+}
