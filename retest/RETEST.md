@@ -67,3 +67,8 @@ retest/RESULTS.md (one table per check, plain words, each number with its source
 
 ## Added after results
 (empty at declaration)
+
+Added 2026-12-05T11:28Z, after the first results were seen (labelled `addedAfterResults` in results.json; nothing above was changed):
+- Check 2: the "no close within +-3 days" count is split into "price series starts after D-81" (the coin's priced life is shorter than 84 days) and "gap around D-84", and the median priced life is reported, because 2,708 of 3,511 coins were not covered.
+- Check 1: the within-week rule (i) is also applied jointly to every later-delisted coin line C ever held (not only the one held on its death day), with the 10 largest losers, because the single dead coin explained almost none of the B -> C step.
+- Check 4: counts were taken by replaying the cached sample wallet offline with the repo's own replayWallet (a throwaway script outside the repo); raw output retest/out/wallet-counts.json.

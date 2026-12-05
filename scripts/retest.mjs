@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks 1-3 of retest/RETEST.md on the published rows 39 and 46, with the same engine as scripts/grid.mjs.
 // Usage: node scripts/retest.mjs --out <dir> [--data public/data]
-// Writes <dir>/results.json, <dir>/out/weeks-{A,B,C}.json, <dir>/out/check2-coins.json, <dir>/out/tables.md. No network.
+// Writes <dir>/results.json, <dir>/out/weeks-{A,B,C}.json, <dir>/out/check2-coins.json. No network.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -215,6 +215,32 @@ function summary(list) {
 }
 const check2 = { all: summary(coins2), everRanked: summary(coins2.filter((x) => x.ranked)), noHistory, noHistoryBasis, rankedUnion: ranked.size };
 
+// ---------- ADDED AFTER RESULTS (2026-12-05, see retest/RETEST.md "Added after results") ----------
+// (a) check 2: split "no close within +-3 days" into "series starts after D-81" (coin's priced life too short) and "gap".
+for (const x of coins2) {
+  if (x.reason !== "no-close-within-3-days") continue;
+  const i = ds.universe.findIndex((u) => u.id === x.id);
+  x.reasonDetail = ds.firstDay[i] > x.deathDay - 84 + 3 ? "series-starts-after-D-81" : "gap-around-D-84";
+}
+const split = (list) => { const o = {}; for (const x of list) if (x.reasonDetail) o[x.reasonDetail] = (o[x.reasonDetail] ?? 0) + 1; return o; };
+const lifeDays = (list) => median(list.map((x) => { const i = ds.universe.findIndex((u) => u.id === x.id); return x.deathDay - ds.firstDay[i]; }));
+// (b) check 1 B->C: delisted coins ever held by C (whether or not held on their death day) and their joint log contribution.
+const inactiveIds = new Set(ds.universe.filter((u) => u.status === "inactive").map((u) => u.id));
+const delistedHeld = new Map();
+let jointLog = 0;
+for (const w of C.weeks) {
+  let pSum = 0;
+  for (const h of w.holdings) if (inactiveIds.has(h.id)) { pSum += h.p; const e = delistedHeld.get(h.id) ?? { weeks: 0, p: 0 }; e.weeks++; e.p += h.p; delistedHeld.set(h.id, e); }
+  jointLog += Math.log1p(w.r) - Math.log1p(w.r - pSum);
+}
+const topDelisted = [...delistedHeld].map(([id, e]) => ({ id, weeksHeld: e.weeks, sumPnlShare: e.p, deathDate: ds.universe.find((u) => u.id === id).death_date }))
+  .sort((p, q) => p.sumPnlShare - q.sumPnlShare).slice(0, 10);
+const addedAfterResults = {
+  check2NotCoveredSplit: { all: split(coins2), everRanked: split(coins2.filter((x) => x.ranked)), medianPricedLifeDaysAll: lifeDays(coins2), medianPricedLifeDaysEverRanked: lifeDays(coins2.filter((x) => x.ranked)) },
+  check1DelistedHeldInC: { distinctDelistedCoinsHeld: delistedHeld.size, weekSlotsHeld: [...delistedHeld.values()].reduce((s, e) => s + e.weeks, 0), heldOnDeathDay: C.r.deadHeld,
+    jointWithinLogContribution: jointLog, jointShareOfBC: jointLog / lnBC, note: "within-week rule of check 1 (i) applied to all delisted coins at once; not an exact split of B->C because C also spreads money thinner over the coins B holds", worst10: topDelisted },
+};
+
 // ---------- write ----------
 const strip = (t) => t.weeks.map((w) => ({ ...w, holdings: w.holdings.map((h) => ({ id: h.id, w: h.w, p: h.p, died: h.died })) }));
 for (const [k, t] of Object.entries({ A, B, C })) writeFileSync(join(outDir, "out", `weeks-${k}.json`), JSON.stringify({ line: k, finalValue: t.finalV, productCheck: t.prodCheck, maxResid: Math.max(...t.weeks.map((w) => Math.abs(w.resid))), weeks: strip(t) }));
@@ -226,7 +252,7 @@ const results = {
   lineChecks: Object.fromEntries(Object.entries({ A, B, C }).map(([k, t]) => [k, { weeks: t.weeks.length, productMinusFinal: t.prodCheck, maxWeeklyResidual: Math.max(...t.weeks.map((w) => Math.abs(w.resid))), deadHeld: t.r.deadHeld,
     meanHoldings: t.weeks.reduce((s, w) => s + w.n, 0) / t.weeks.length, totalNoPriceSkips: t.weeks.reduce((s, w) => s + w.noPrice.length, 0) }])),
   check1: { AB: { ...AB, weekly: undefined }, BC: { ...BC, weekly: undefined }, weeklyBridge: AB.weekly.map((x, k) => ({ monday: x.monday, cAB: x.c, cBC: BC.weekly[k].c })), deadHeldInC: deadHeld },
-  check2, check3, check3checks,
+  check2, check3, check3checks, addedAfterResults,
 };
 writeFileSync(join(outDir, "results.json"), JSON.stringify(results, null, 1));
 console.log(JSON.stringify({ reproduction: results.reproduction, endValuesUsd: results.endValuesUsd }, null, 1));
