@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Build step for the web app (runs before `vite build`): writes two small files the page paints from first,
 // before the 3 MB engine dataset is loaded.
-//   public/data/view-default.json : the pre-declared default view (STRATEGY.md row 21) computed by the engine,
+//   public/data/view-default.json : the pre-declared default view (STRATEGY.md row 39, today's list row 46) computed by the engine,
 //                                   the full STRATEGY-RESULTS grid, dataset counts and the first dead coins of the list.
 //   public/data/graveyard-list.json : the dead-coin table, one row per row of public/data/graveyard.csv.
 // No hand edits, no numbers typed in: everything comes from public/data and STRATEGY-RESULTS.json.
@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadDataset } from "../engine/index.ts";
 import { computeView, DEFAULT_OPTS, roundSeries } from "../src/model.ts";
+import { trustFrom } from "../src/trust-data.ts";
 import { parseCsv } from "../src/csvparse.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -33,8 +34,18 @@ const g = grid.find((r) => r.row === view.row);
 const t = grid.find((r) => r.row === view.todayRow);
 const off = (a, b) => Math.abs(a - b) * 100;
 if (!g || !t || off(g.survivors, view.summary.pit.ret) > 0.01 || off(g.all, view.summary.full.ret) > 0.01 || off(t.survivors, view.summary.today.ret) > 0.01) {
-  throw new Error("default view disagrees with STRATEGY-RESULTS.json (rows 21/44)");
+  throw new Error("default view disagrees with STRATEGY-RESULTS.json (rows 39/46)");
 }
+
+// Trust box: every figure comes from retest/results.json (scripts/retest.mjs), never typed by hand. Guard: the retest's
+// exact end values must equal the engine's default view, or the build stops.
+const rt = JSON.parse(readFileSync(join(root, "retest/results.json"), "utf8"));
+const ev = rt.endValuesUsd;
+const offUsd = (a, b) => Math.abs(a - b) > 1e-6;
+if (!rt.reproduction.reproOk || offUsd(ev.A_todayTop200, view.summary.today.endUsd) || offUsd(ev.B_stillListed, view.summary.pit.endUsd) || offUsd(ev.C_fullHistory, view.summary.full.endUsd)) {
+  throw new Error("retest/results.json end values disagree with the default view: re-run node scripts/retest.mjs --out retest");
+}
+const trust = trustFrom(rt, raw.version.counts.inactive);
 
 // Dead-coin table: the CSV is the source (so the table and the download always agree); display name/symbol come
 // from universe.json because the CSV neutralises cells that start with = + - @ (spreadsheet formula injection).
@@ -76,6 +87,7 @@ const out = {
   },
   grid,
   view: { ...view, lines: { today: roundSeries(view.lines.today), pit: roundSeries(view.lines.pit), full: roundSeries(view.lines.full) } },
+  trust,
   featured: list.filter((r) => r[3] === "d" && r[4] !== "status_only").slice(0, 12),
 };
 writeFileSync(join(dir, "view-default.json"), JSON.stringify(out));

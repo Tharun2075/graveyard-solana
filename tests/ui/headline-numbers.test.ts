@@ -12,7 +12,7 @@ const rows = results.rows;
 describe("hero numbers = STRATEGY-RESULTS.json", () => {
   it("default row: $10,000 end values and the end-value cut", () => {
     const r = findRow(rows, DEFAULT_OPTS, "listed")!;
-    expect(r.row).toBe(21);
+    expect(r.row).toBe(39);
     const g = moneyGap(r.survivors, r.all);
     expect(g.survivorsUsd).toBeCloseTo(10_000 * (1 + r.survivors), 6);
     expect(g.allUsd).toBeCloseTo(10_000 * (1 + r.all), 6);

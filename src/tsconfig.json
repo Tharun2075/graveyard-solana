@@ -7,6 +7,6 @@
     "jsxImportSource": "preact",
     "resolveJsonModule": true
   },
-  "include": ["./**/*.ts", "./**/*.tsx", "../tests/ui/wallet.test.ts", "../tests/ui/headline.test.ts", "../tests/ui/hero-label.test.ts", "../tests/ui/polish-wallet.test.ts"],
+  "include": ["./**/*.ts", "./**/*.tsx", "../tests/ui/wallet.test.ts", "../tests/ui/headline.test.ts", "../tests/ui/hero-label.test.ts", "../tests/ui/polish-wallet.test.ts", "../tests/ui/trust.test.ts"],
   "exclude": []
 }

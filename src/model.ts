@@ -17,7 +17,8 @@ export interface ViewOpts {
   deathMode: DeathMode;
 }
 
-export const DEFAULT_OPTS: ViewOpts = { universeFilter: "longtail", strategy: "top-volume", n: 20, deathMode: "exit" };
+/** Pre-declared row 39 (long tail, whole weekly top 200 by volume, sell at death price); its today's-list line is row 46 (added after results). */
+export const DEFAULT_OPTS: ViewOpts = { universeFilter: "longtail", strategy: "index-volume", n: 20, deathMode: "exit" };
 
 export interface GridRow {
   row: number;

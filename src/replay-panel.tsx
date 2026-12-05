@@ -7,6 +7,8 @@ import type { ReplayView } from "./messages.ts";
 import { DISCLAIMER } from "./model.ts";
 import { count, date as fmtDate, pct, pp, shortAddr } from "./format.ts";
 import { WalletConnect } from "./wallet-connect.tsx";
+import { Credit } from "./trust-box.tsx";
+import { walletCounts } from "./wallet-counts.ts";
 
 export const SAMPLE_ADDRESS = "2KnennQUxYdHL79LEBzEpJTGUUY45WF1wjNkkWRYvixJ";
 
@@ -61,6 +63,7 @@ export function ReplayPanel({ engine, onResult }: { engine: EngineClient; onResu
 
   const bt = res?.backtest ?? null;
   const dead = res?.touched.filter((t) => t.dead) ?? [];
+  const wc = res ? walletCounts(res) : null;
 
   return (
     <section id="wallet" class="section" ref={sec}>
@@ -88,18 +91,20 @@ export function ReplayPanel({ engine, onResult }: { engine: EngineClient; onResu
             {res.note && <p class="notice">{res.note}</p>}
             <p class="replay-head">
               <span class="mono">{shortAddr(res.address)}</span>{" "}
-              {res.live ? "read live from the Solana RPC just now" : `cached sample, RPC answers fetched on ${fmtDate(res.cachedOn?.slice(0, 10) ?? null)}`}
+              {res.live ? "read live from the Solana RPC just now" : `Sample wallet — cached, not live data (RPC answers fetched on ${fmtDate(res.cachedOn?.slice(0, 10) ?? null)})`}
             </p>
             <dl class="facts">
               <div><dt>Token accounts</dt><dd class="num">{count(res.tokenAccounts)}</dd></div>
               <div><dt>Coins in our data</dt><dd class="num">{count(res.touched.length)}</dd></div>
-              <div><dt>Of those, dead</dt><dd class="num">{count(dead.length)}</dd></div>
-              <div><dt>Not on CoinGecko</dt><dd class="num">{count(res.untracked)}</dd></div>
+              <div><dt>Of those, delisted</dt><dd class="num">{count(wc!.delisted)}</dd></div>
+              <div><dt>Still listed but zombie</dt><dd class="num">{count(wc!.zombies)}</dd></div>
+              <div><dt>Still listed and alive</dt><dd class="num">{count(wc!.alive)}</dd></div>
+              <div><dt>Not in our CoinGecko Solana list</dt><dd class="num">{count(res.untracked)}</dd></div>
             </dl>
             {bt ? (
               <p class="replay-result">
                 Equal weight in each coin from the week it first appeared in the wallet, rebalanced weekly, {fmtDate(bt.startDate)} to {fmtDate(bt.endDate)}:
-                only the {bt.survivorCoins} still listed <b class="num">{pct(bt.survivorsReturn)}</b>; all {bt.coins} with the dead ones kept{" "}
+                only the {bt.survivorCoins} still listed ({wc!.zombies} of them zombies, kept in both lines) <b class="num">{pct(bt.survivorsReturn)}</b>; all {bt.coins} with the {bt.coins - bt.survivorCoins} delisted ones kept{" "}
                 <b class="num">{pct(bt.allReturn)}</b>. Gap <b class="num">{pp(bt.gap)}</b>.
               </p>
             ) : (
@@ -120,6 +125,7 @@ export function ReplayPanel({ engine, onResult }: { engine: EngineClient; onResu
             )}
             {res.notes.length > 0 && <ul class="small notes">{res.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
             <p class="disclaimer">{DISCLAIMER}</p>
+            <Credit onchain />
           </div>
         )}
       </div>

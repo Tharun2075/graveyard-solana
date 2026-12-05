@@ -6,8 +6,9 @@ import { Logo } from "./logo.tsx";
 import { Method } from "./method.tsx";
 import { ReplayPanel } from "./replay-panel.tsx";
 import { WalletTop } from "./wallet-card.tsx";
-import { HeroMoney } from "./hero-money.tsx";
-import { DEFAULT_OPTS, DISCLAIMER, equityCsv, maxCutRow, moneyGap, preDeclared, viewKey } from "./model.ts";
+import { HeroLines } from "./hero-money.tsx";
+import { Credit, TrustBox } from "./trust-box.tsx";
+import { DEFAULT_OPTS, DISCLAIMER, equityCsv, viewKey } from "./model.ts";
 import type { GridRow, ViewOpts, ViewResult } from "./model.ts";
 import type { Boot, ReplayView } from "./messages.ts";
 import { count, date as fmtDate, pct, pp, usd } from "./format.ts";
@@ -25,7 +26,7 @@ function describe(o: ViewOpts): string {
     case "top-volume": return `the ${o.n} ${uni}Solana coins with the most trading volume`;
     case "top-mcap": return `the ${o.n} ${uni}Solana coins with the largest market cap`;
     case "band-volume": return `${uni}Solana coins ranked 51 to ${50 + o.n} by trading volume`;
-    default: return `every ${uni}Solana coin in the weekly top 200 by trading volume`;
+    default: return `the ${uni}Solana coins in each weekly top 200 by trading volume`;
   }
 }
 
@@ -100,7 +101,8 @@ export function App({ boot }: { boot: Boot }) {
   const row = boot.grid.find((r) => r.row === view.row) ?? null;
   const todayRow = boot.grid.find((r) => r.row === view.todayRow) ?? null;
   const agrees = row ? Math.abs(row.survivors - s.pit.ret) * 100 <= 0.01 && Math.abs(row.all - s.full.ret) * 100 <= 0.01 : true;
-  const killer = s.full.ret < -0.5 && s.pit.ret < -0.5 && s.today.ret < -0.5;
+  const isDefault = view.key === viewKey(DEFAULT_OPTS);
+  const t = boot.trust;
   const gapPit = s.full.ret - s.pit.ret;
   const gapToday = s.full.ret - s.today.ret;
 
@@ -117,8 +119,6 @@ export function App({ boot }: { boot: Boot }) {
   };
   const g = (n: number) => boot.grid.find((r) => r.row === n);
   const callouts = [1, 33, 39, 46].map(g).filter((r): r is GridRow => !!r);
-  const maxRow = useMemo(() => maxCutRow(boot.grid), [boot]);
-  const nDeclared = useMemo(() => preDeclared(boot.grid).length, [boot]);
 
   return (
     <>
@@ -137,22 +137,11 @@ export function App({ boot }: { boot: Boot }) {
         <section id="result" class="hero" aria-labelledby="headline">
           <div class="hero-top">
             <div class="hero-lead">
-              <p class="kicker">A Solana backtest that puts back the {count(d.counts.inactive_with_data)} delisted coins CoinGecko still has prices for</p>
-              <HeroMoney survivors={s.pit.ret} all={s.full.ret} />
-              <p class="standfirst">
-                Buying {describe(view.opts)} every Monday from {fmtDate(view.dates[0] ?? null)} to {fmtDate(view.dates[view.dates.length - 1] ?? null)}.
-                {view.key === viewKey(DEFAULT_OPTS) ? " This is the pre-declared default, fixed before any result." : ""} Start from today's list of winners
-                and the same test says {usd(s.today.endUsd)} <span class="tag">added after results</span>.
-              </p>
+              <p class="kicker">Buying {describe(view.opts)} every Monday, from the 10,763 Solana coins in our CoinGecko-tracked dataset</p>
+              <HeroLines summary={s} row={view.row} todayRow={view.todayRow} lastSunday={d.lastSunday} index={view.opts.strategy === "index-volume"}
+                start={view.dates[0] ?? null} end={view.dates[view.dates.length - 1] ?? null} />
             </div>
-            {maxRow && (
-              <p class="maxcut" data-testid="maxcut">
-                Across the {nDeclared} pre-declared rows, dead coins cut the ending balance by up to{" "}
-                <b class="num">{Math.round(-moneyGap(maxRow.survivors, maxRow.all).cut * 100)}%</b> (row {maxRow.row}).{" "}
-                <button type="button" class="linkish" onClick={() => show(maxRow)}>Load row {maxRow.row}</button>{" "}
-                <span class="tag">added after results</span>
-              </p>
-            )}
+            <TrustBox t={t} />
           </div>
 
           <div class="hero-grid">
@@ -177,13 +166,14 @@ export function App({ boot }: { boot: Boot }) {
                 })}
               </ol>
               <p class="verdict">
-                Counting the dead coins leaves {less(s.full.endUsd, s.pit.endUsd)} money than the survivors-only test
-                and {less(s.full.endUsd, s.today.endUsd)} than starting from today's list.{" "}
-                {killer
-                  ? "Here the strategy is the killer, not the bias: every version loses more than half, so fixing the bias cannot rescue it."
-                  : gapPit < -0.01
-                    ? `Here the bias is real: leaving the dead coins out flatters the result by ${pp(-gapPit).replace("+", "")}.`
-                    : "Here the bias is small; the dead coins barely move this rule."}
+                {isDefault
+                  ? <>Neither step rests on a few weeks: holdings differ in {t.ab.differ} of {t.ab.weeks} weeks between A and B and in {t.bc.differ} of {t.bc.weeks} between B and C.{" "}
+                      The B→C step comes from later-delisted coins held while they fell, not from the death sale <span class="tag">added after results</span>.</>
+                  : <>Counting the delisted coins leaves {less(s.full.endUsd, s.pit.endUsd)} money than the still-listed test
+                      and {less(s.full.endUsd, s.today.endUsd)} than starting from today's list.{" "}
+                      {gapPit < -0.01
+                        ? `Here leaving the delisted coins out flatters the result by ${pp(-gapPit).replace("+", "")}.`
+                        : "Here the delisted coins barely move this rule."}</>}
               </p>
             </div>
           </div>
@@ -208,6 +198,7 @@ export function App({ boot }: { boot: Boot }) {
           </p>
 
           <p class="disclaimer">{DISCLAIMER}</p>
+          <Credit onchain />
           <div class="downloads">
             <a class="btn" href={csvHref} download={csvName}>Download this run (weekly CSV)</a>
             <a class="btn btn-quiet" href="/data/graveyard.csv" download="graveyard.csv">Download graveyard.csv ({count(d.deadListed)} dead coins)</a>
@@ -270,6 +261,7 @@ export function App({ boot }: { boot: Boot }) {
             </div>
           </details>
           <p class="disclaimer">{DISCLAIMER}</p>
+          <Credit onchain />
         </section>
 
         <Graveyard featured={boot.featured} total={d.deadListed}
@@ -283,7 +275,7 @@ export function App({ boot }: { boot: Boot }) {
 
       <footer class="foot">
         <p class="attr">
-          <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Data provided by Coingecko</a>
+          <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Data provided by CoinGecko</a>
           <a href="https://www.geckoterminal.com" target="_blank" rel="noopener noreferrer">On-chain data provided by GeckoTerminal</a>
         </p>
         <p class="small">

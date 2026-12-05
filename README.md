@@ -2,19 +2,31 @@
 
 # Graveyard
 
-A Solana trader testing a long-tail DEX strategy sees how much the dead coins change the result. Graveyard backtests weekly strategies on every CoinGecko coin with a Solana token address, including the 3,743 coins CoinGecko has delisted.
+[Data provided by CoinGecko](https://www.coingecko.com/en/api) · [On-chain data provided by GeckoTerminal](https://www.geckoterminal.com)
+
+A Solana trader testing a long-tail DEX strategy sees how much the coin list changes the result. Graveyard backtests weekly strategies on the 10,763 Solana coins in our CoinGecko-tracked dataset, including the 3,743 coins CoinGecko has delisted.
 
 **Live:** https://graveyard-solana.pages.dev
 
-The default view (row 21: Solana-native long-tail coins, top 20 by volume, bought every Monday from 6 Jan 2025 to 1 Dec 2026, 50 bps per side):
+Demo: (link added at submission)
 
-| line | $10,000 becomes | return |
-|---|---|---|
-| Full history incl. the graveyard (dead coins included) | $49 | -99.51% |
-| Point-in-time survivors (dead coins left out) | $56 | -99.44% |
-| Today's list (added after results: only coins in the last top-200 volume list) | $245 | -97.55% |
+**Same strategy, same $10,000. Only the coin list changes.** Long-tail Solana coins, the whole weekly top 200 by trading volume, bought every Monday from 6 Jan 2025, valued on 1 Dec 2026, 50 bps per side. Rounded ending values; this view includes a comparison added after results.
 
-![Graveyard hero at 1440 px: $10,000 ends at $56 testing only coins still listed, $49 with the dead ones kept](docs/screenshots/hero-1440.png)
+| line | coin list | $10,000 becomes | return |
+|---|---|---|---|
+| A | 29 Nov 2026 top 200; look-ahead; row 46, **added after results** | $2,838 | -71.62% |
+| B | still listed today; weekly point-in-time top 200; row 39, pre-declared | $116 | -98.84% |
+| C | full priced history incl. later-delisted; row 39, pre-declared | $63 | -99.37% |
+
+**Can you trust these numbers?** ([full retest](retest/RESULTS.md), machine-readable in [`retest/results.json`](retest/results.json))
+
+- All three ending values reproduce exactly before rounding ($2,838.43, $115.69, $63.29); 95/95 tests pass (`npm test`).
+- A->B: holdings differ in 99/100 weeks, largest week 7.61% of the gap. B->C: 74/100 weeks, largest week 8.05%.
+- 80 distinct later-delisted coins held over 200 coin-weeks (added after results); only one was still held on its inferred death day.
+- Death-sale recovery 100% -> 0% of inferred death price: C $63.29 -> $62.31 in this run.
+- 3,743 delisted = 3,511 with price history + 232 without (counted, not tradable). Death dates are inferred estimates.
+
+![Graveyard hero at 1440 px: $10,000 ends at $2,838 on today's top 200 (added after results), $116 on coins still listed, $63 with the full history](docs/screenshots/hero-1440.png)
 
 ## Quick start
 
@@ -55,7 +67,7 @@ The core result is impossible without CoinGecko: the dead coins come from the in
 
 ## How Solana is used
 
-- The universe is every CoinGecko coin with a Solana token address (native SOL included), from large caps to pump.fun-era tokens. Prices for coins CoinGecko does not chart come from Solana DEX pools through GeckoTerminal on-chain data.
+- The universe is the 10,763 Solana coins in our CoinGecko-tracked dataset (CoinGecko coins with a Solana token address, native SOL included), from large caps to pump.fun-era tokens. GeckoTerminal on-chain data from Solana DEX pools helps fill some historical gaps (588 coins without a usable CoinGecko series).
 - The wallet replay reads a wallet's token holdings through the site's read-only relay `/api/rpc` (`functions/api/rpc.ts`): it forwards only the two read methods below, refuses batches and bodies over 4 KB, and keeps the RPC provider URL and key on the server. Browsers cannot call the public Solana RPC directly: it answers 403 to any request with a web page's Origin. It is read only: no signature, no transaction. RPC methods (`replay/rpc.ts`):
   - `getTokenAccountsByOwner` for the Token and Token-2022 programs (empty accounts included, so coins sold long ago still count)
   - `getSignaturesForAddress` on each matched token account, to find when the wallet first held it
@@ -68,9 +80,9 @@ The core result is impossible without CoinGecko: the dead coins come from the in
 
 ## Method
 
-Each Monday the strategy buys the top coins on the previous Sunday's list, in equal weight, and holds them for a week. It starts with $10,000 on 1 Jan 2025 (first trade Monday 6 Jan 2025) and stops on 1 Dec 2026. Trading costs 50 basis points (0.5%) per side.
+Each Monday the strategy buys the top coins on the previous Sunday's list, in equal weight, and holds them for a week. The data window opens on 1 Jan 2025; the strategy starts with $10,000 on the first Monday, 6 Jan 2025, and stops on 1 Dec 2026. Trading costs 50 basis points (0.5%) per side.
 
-Dataset v2 (content hash `3adce6079389`): 10,763 Solana coins, 3,743 delisted by CoinGecko, 3,511 delisted with a price history, 3,049 still listed but zombie, 100 weekly ranking lists, 1,401 coins that ever ranked. The long-tail universe drops 415 of the 1,401 ranked coins by a data rule (home chain not Solana, or a stablecoin, wrapped, bridged, liquid-staking, tokenized or restaking category); see `STRATEGY.md`.
+Dataset v2 (content hash `3adce6079389`): 10,763 Solana coins, 3,743 delisted by CoinGecko, 3,511 delisted with a price history, 3,049 still listed but zombie, 100 weekly top-200 rankings, 1,401 coins that ever ranked. The long-tail universe drops 415 of the 1,401 ranked coins by a data rule (home chain not Solana, or a stablecoin, wrapped, bridged, liquid-staking, tokenized or restaking category); see `STRATEGY.md`.
 
 1. Fees are charged on what changes hands. Coins kept from one week to the next are only topped up or trimmed back to equal weight, and only that difference pays the 0.5%.
 2. "Today's list" is the volume list of the last Sunday, 29 Nov 2026. That line only lets the strategy pick coins in that list's top 200 by trading volume: the look-ahead shortcut many backtests take. It was added after the first results and is labelled so wherever it appears.
@@ -80,7 +92,7 @@ Dataset v2 (content hash `3adce6079389`): 10,763 Solana coins, 3,743 delisted by
 6. Fewer coins than slots means bigger slices. When fewer than N coins can be bought, the money is split equally over the coins actually bought (1/k each), not left in cash.
 7. Only delisted coins leave the full-history line. Zombies keep their death date in the data, but they still trade in both lines at market price and are only labelled. So the gap measures delisting bias alone and is a lower bound.
 
-The strategy grid and the default row were declared in `STRATEGY.md` before any grid run.
+The strategy grid (rows 1-40) was declared in `STRATEGY.md` before any grid run. The page opens on row 39 with its today's-list line, row 46, which was added after results; the earlier default, row 21, stays in the table below as a row.
 
 ## Results
 
@@ -168,7 +180,7 @@ make test-pipeline   # pytest with a fake API, no key, no network: versioned pub
 
 ## Attribution
 
-[Data provided by Coingecko](https://www.coingecko.com/en/api)
+[Data provided by CoinGecko](https://www.coingecko.com/en/api)
 
 [On-chain data provided by GeckoTerminal](https://www.geckoterminal.com)
 

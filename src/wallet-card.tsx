@@ -2,6 +2,7 @@
 import type { ReplayView } from "./messages.ts";
 import { cutWords, moneyGap } from "./model.ts";
 import { count, shortAddr, usd } from "./format.ts";
+import { walletCounts } from "./wallet-counts.ts";
 
 export function WalletTop({ res }: { res: ReplayView | null }) {
   if (!res) {
@@ -13,11 +14,11 @@ export function WalletTop({ res }: { res: ReplayView | null }) {
   }
   const bt = res.backtest;
   const g = bt ? moneyGap(bt.survivorsReturn, bt.allReturn) : null;
-  const dead = res.touched.filter((t) => t.dead).length;
+  const wc = walletCounts(res);
   return (
     <div class="wallet-top">
       <section class="wallet-card" aria-labelledby="your-wallet" data-testid="wallet-card">
-        <h2 id="your-wallet">Your wallet{res.live ? "" : ", cached sample"} <span class="mono">{shortAddr(res.address)}</span></h2>
+        <h2 id="your-wallet">{res.live ? "Your wallet" : "Sample wallet — cached, not live data"} <span class="mono">{shortAddr(res.address)}</span></h2>
         <p class="wc-main">
           {g
             ? <>Your coins: survivors only <b class="num">{usd(g.survivorsUsd)}</b>, with your dead coins <b class="num">{usd(g.allUsd)}</b> ({cutWords(g.cut)}).</>
@@ -29,7 +30,7 @@ export function WalletTop({ res }: { res: ReplayView | null }) {
           </p>
         )}
         <p class="wc-meta">
-          {count(res.tokenAccounts)} token accounts, {count(dead)} dead coin{dead === 1 ? "" : "s"}. $10,000 split equally. <a href="#wallet">See details</a>
+          {count(res.tokenAccounts)} token accounts; {count(wc.matched)} matched coins = {count(wc.delisted)} delisted + {count(wc.zombies)} still-listed zombies + {count(wc.alive)} alive. $10,000 split equally. <a href="#wallet">See details</a>
         </p>
       </section>
     </div>

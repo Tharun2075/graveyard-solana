@@ -1,6 +1,7 @@
 // The graveyard: every dead coin in the dataset, searchable and sortable, linked to its CoinGecko page.
 // Rows come from public/data/graveyard-list.json, which precompute builds from graveyard.csv (the download).
 import { useEffect, useMemo, useState } from "preact/hooks";
+import { Credit } from "./trust-box.tsx";
 import type { GraveRow } from "./messages.ts";
 import type { DeadHeldEvent } from "./model.ts";
 import { count, date as fmtDate, pct, price, usd } from "./format.ts";
@@ -155,6 +156,7 @@ export function Graveyard({ featured, counts, held, total }: {
       {counts.noData > 0 && (
         <p class="small">{count(counts.noData)} more delisted coins have no price data at all, so they have no death date and are not in this table or in any backtest.</p>
       )}
+      <Credit onchain />
     </section>
   );
 }

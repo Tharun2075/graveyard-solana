@@ -2,7 +2,6 @@ import { render } from "preact";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource-variable/geist/wght.css";
 import "@fontsource-variable/geist-mono/wght.css";
-import "@fontsource/inter/latin-400.css";
 import "./tokens.css";
 import "./styles.css";
 import { App } from "./app.tsx";

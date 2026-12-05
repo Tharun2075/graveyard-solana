@@ -31,21 +31,37 @@ beforeAll(() => {
 
 const pp = (a: number, b: number) => Math.abs(a - b) * 100;
 
-describe("default view = pre-declared row 21", () => {
-  it("is row 21 with the today's-list line from row 44", () => {
+describe("default view = pre-declared row 39", () => {
+  it("is row 39 with the today's-list line from row 46", () => {
     expect(results.dataHash).toBe(readJson<{ content_hash: string }>("public/data/version.json").content_hash);
-    expect(view.row).toBe(21);
-    expect(view.todayRow).toBe(44);
+    expect(view.row).toBe(39);
+    expect(view.todayRow).toBe(46);
   });
 
   it("matches STRATEGY-RESULTS.json to 0.01 pp", () => {
+    const r39 = results.rows.find((r) => r.row === 39)!;
+    const r46 = results.rows.find((r) => r.row === 46)!;
+    expect(pp(view.summary.pit.ret, r39.survivors)).toBeLessThanOrEqual(0.01);
+    expect(pp(view.summary.full.ret, r39.all)).toBeLessThanOrEqual(0.01);
+    expect(pp(view.summary.today.ret, r46.survivors)).toBeLessThanOrEqual(0.01);
+    expect(pp(view.summary.full.ret - view.summary.pit.ret, r39.gap)).toBeLessThanOrEqual(0.01);
+    expect(view.deadHeld).toBe(r39.deadHeld);
+  });
+
+  it("hero end values equal the retest's exact end values (retest/results.json)", () => {
+    const ev = readJson<{ endValuesUsd: { A_todayTop200: number; B_stillListed: number; C_fullHistory: number } }>("retest/results.json").endValuesUsd;
+    expect(view.summary.today.endUsd).toBeCloseTo(ev.A_todayTop200, 6);
+    expect(view.summary.pit.endUsd).toBeCloseTo(ev.B_stillListed, 6);
+    expect(view.summary.full.endUsd).toBeCloseTo(ev.C_fullHistory, 6);
+  });
+
+  it("row 21 (long tail, top volume 20) stays reachable as a row and matches", () => {
+    const v = computeView(ds, { universeFilter: "longtail", strategy: "top-volume", n: 20, deathMode: "exit" }, results.rows);
     const r21 = results.rows.find((r) => r.row === 21)!;
-    const r44 = results.rows.find((r) => r.row === 44)!;
-    expect(pp(view.summary.pit.ret, r21.survivors)).toBeLessThanOrEqual(0.01);
-    expect(pp(view.summary.full.ret, r21.all)).toBeLessThanOrEqual(0.01);
-    expect(pp(view.summary.today.ret, r44.survivors)).toBeLessThanOrEqual(0.01);
-    expect(pp(view.summary.full.ret - view.summary.pit.ret, r21.gap)).toBeLessThanOrEqual(0.01);
-    expect(view.deadHeld).toBe(r21.deadHeld);
+    expect(v.row).toBe(21);
+    expect(v.todayRow).toBe(44);
+    expect(pp(v.summary.pit.ret, r21.survivors)).toBeLessThanOrEqual(0.01);
+    expect(pp(v.summary.full.ret, r21.all)).toBeLessThanOrEqual(0.01);
   });
 
   it("starts every line at $10,000 less the opening 50 bps buy, and ends at the summary balance", () => {

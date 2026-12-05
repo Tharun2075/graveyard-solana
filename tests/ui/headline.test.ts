@@ -63,7 +63,7 @@ describe("Your wallet card at the top", () => {
     expect(card).toBeTruthy();
     expect(root.firstElementChild!.firstElementChild!.contains(card)).toBe(true); // the top slot, before the panel
     expect(card.textContent).toContain("Your coins: survivors only $15,000, with your dead coins $7,500 (50% less).");
-    expect(card.textContent).toContain("72 token accounts, 1 dead coin.");
+    expect(card.textContent).toContain("72 token accounts; 2 matched coins = 1 delisted + 0 still-listed zombies + 1 alive.");
     expect(card.querySelector('a[href="#wallet"]')?.textContent).toBe("See details");
     expect(root.querySelector(".wallet-bar")).toBeNull();
     expect(sign.signMessage).not.toHaveBeenCalled();

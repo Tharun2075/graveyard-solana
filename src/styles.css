@@ -8,7 +8,6 @@
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
-  --attr: "Inter", system-ui, sans-serif;
   --page: 1180px;
   --gutter: 16px;
 }
@@ -74,16 +73,37 @@ h1 {
   letter-spacing: -0.015em;
   font-variant-numeric: lining-nums;
 }
-.hl-cut { color: var(--accent); white-space: nowrap; }
+/* Three coin lists: big money figure, letter, label (A today's list, B still listed, C full history) */
+h1.lines { max-width: none; display: grid; gap: 4px; margin-top: 6px; }
+.line { display: grid; grid-template-columns: 1.2rem 10.5rem minmax(0, 1fr); align-items: baseline; gap: 0 16px; }
+.line-k { font: 600 0.9rem/1 var(--sans); color: var(--muted); }
+.line-usd { font: 400 clamp(2.1rem, 5vw, 3.6rem)/1.05 var(--serif); letter-spacing: -0.015em; text-align: right; }
+.line-label { font: 400 1rem/1.35 var(--sans); color: var(--muted); letter-spacing: 0; }
+.line.s-full .line-usd { color: var(--accent); }
+.line + .line { border-top: 1px solid var(--line); padding-top: 4px; }
+.hl-added { margin: 0; }
+.hl-same { margin: 12px 0 0; font: 400 clamp(1.25rem, 2.4vw, 1.6rem)/1.25 var(--serif); }
+@media (max-width: 600px) {
+  .line { grid-template-columns: 1em minmax(0, 1fr); }
+  .line-usd { text-align: left; }
+  .line-label { grid-column: 2; }
+}
+/* Can you trust these numbers? */
+.trust { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--surface); font-size: 0.875rem; line-height: 1.45; }
+.trust h2 { margin: 0 0 8px; font: 600 0.95rem/1.3 var(--sans); }
+.trust ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.trust-link { margin: 8px 0 0; }
+.credit { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; font-size: 0.85rem; color: var(--muted); }
+.credit a { color: var(--ink); }
 .standfirst { max-width: 62ch; margin: 14px 0 12px; font-size: 1.075rem; }
 .hl-label { margin: 10px 0 0; color: var(--muted); font-size: 0.95rem; }
 .hl-label b { color: var(--ink); font-weight: 600; }
 .hero-top { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 22px; }
 @media (min-width: 1100px) {
-  .hero-top { grid-template-columns: minmax(0, 1fr) 320px; gap: 0 36px; align-items: center; }
+  .hero-top { grid-template-columns: minmax(0, 1fr) 380px; gap: 0 36px; align-items: start; }
+  .hero-top .trust { margin-top: 0; }
   .hero-top .standfirst { margin-bottom: 0; }
 }
-.maxcut { max-width: 62ch; margin: 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--tint); }
 
 /* Your wallet: card at the top after a replay, slim bar before */
 .wallet-top { margin-top: 16px; }
@@ -266,8 +286,8 @@ th.num, td.num { text-align: right; }
 .sources p { margin: 0; max-width: 68ch; }
 .sources .mono, .small .mono { font-size: 0.85em; overflow-wrap: anywhere; }
 
-/* Footer: attribution in Inter */
-.foot { padding-block: 28px 44px; border-top: 1px solid var(--line); font-family: var(--attr); }
+/* Footer: attribution in the brand sans (the CoinGecko guide allows the brand's own sans serif) */
+.foot { padding-block: 28px 44px; border-top: 1px solid var(--line); }
 .attr { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 8px; font-size: 0.95rem; }
 .attr a { color: var(--ink); }
 .foot .small { margin: 0; }

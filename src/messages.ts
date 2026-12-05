@@ -60,5 +60,16 @@ export interface Boot {
   data: DataInfo;
   grid: import("./model.ts").GridRow[];
   view: import("./model.ts").ViewResult;
+  /** Figures for the "Can you trust these numbers?" box, copied by scripts/precompute.mjs from retest/results.json. */
+  trust: Trust;
   featured: GraveRow[];
+}
+
+export interface Trust {
+  endUsd: { A: number; B: number; C: number };
+  ab: { weeks: number; differ: number; top1: number };
+  bc: { weeks: number; differ: number; top1: number };
+  delistedHeld: { coins: number; coinWeeks: number; onDeathDay: number };
+  recovery: { full: number; half: number; zero: number };
+  delisted: { total: number; withHistory: number; noHistory: number };
 }

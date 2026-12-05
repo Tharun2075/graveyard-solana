@@ -9,9 +9,9 @@ import { date as fmtDate, usd, usdShort } from "./format.ts";
 
 export type SeriesKey = "today" | "pit" | "full";
 export const SERIES: { key: SeriesKey; name: string; short: string; added?: boolean }[] = [
-  { key: "today", name: "Today's list", short: "Today's list", added: true },
-  { key: "pit", name: "Point-in-time survivors", short: "Survivors" },
-  { key: "full", name: "Full history incl. the graveyard", short: "With graveyard" },
+  { key: "today", name: "A: today's top 200", short: "A: today's top 200", added: true },
+  { key: "pit", name: "B: still listed (point in time)", short: "B: still listed" },
+  { key: "full", name: "C: full history incl. delisted", short: "C: full history" },
 ];
 
 export function Swatch({ k }: { k: SeriesKey }) {
