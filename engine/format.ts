@@ -10,8 +10,8 @@ export function pct(x: number): string {
 export function formatSummary(r: CompareResult): string {
   const o = r.options;
   const lines = [
-    `strategy ${o.strategy}${o.strategy === "fixed" ? ` [${o.fixed.join(",")}]` : ` n=${o.n}`} cost=${o.costBps}bps/side death=${o.deathMode} data=v${r.dataVersion}${r.incomplete ? " (INCOMPLETE dataset)" : ""}`,
-    `survivors-only: ${pct(r.survivors.totalReturn)}`,
+    `strategy ${o.strategy}${o.strategy === "fixed" ? ` [${o.fixed.join(",")}]` : o.strategy === "index-volume" ? "" : ` n=${o.n}`}${o.strategy === "band-volume" ? ` skip=${o.skip}` : ""} universe=${o.universeFilter}${o.universeFilter === "longtail" ? ` (${r.filteredOut} coins excluded)` : ""} cost=${o.costBps}bps/side death=${o.deathMode} data=v${r.dataVersion}${r.incomplete ? " (INCOMPLETE dataset)" : ""}`,
+    `survivors-only${o.survivorSet === "today-top" ? " (today's top-200 list, look-ahead)" : ""}: ${pct(r.survivors.totalReturn)}`,
     `with dead coins: ${pct(r.graveyard.totalReturn)}`,
     `gap: ${(r.gap * 100 >= 0 ? "+" : "") + (r.gap * 100).toFixed(2)} pp`,
     `dead coins held: ${r.graveyard.deadHeld}; dead coins in dataset: ${r.deadCoins.length}`,

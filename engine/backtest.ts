@@ -20,7 +20,7 @@ import type {
  * - Equity is marked to market at the end (no final exit cost). Cash earns 0. No leverage, no shorts.
  */
 
-const DEFAULTS = { n: 20, costBps: 50, deathMode: "exit" as const };
+const DEFAULTS = { n: 20, costBps: 50, deathMode: "exit" as const, universeFilter: "all" as const, skip: 50, survivorSet: "listed" as const };
 
 export function runCompare(ds: Dataset, opts: RunOptions): CompareResult {
   const survivors = runBacktest(ds, opts, "survivors");
@@ -31,8 +31,12 @@ export function runCompare(ds: Dataset, opts: RunOptions): CompareResult {
       n: opts.n ?? DEFAULTS.n,
       costBps: opts.costBps ?? DEFAULTS.costBps,
       deathMode: opts.deathMode ?? DEFAULTS.deathMode,
+      universeFilter: opts.universeFilter ?? DEFAULTS.universeFilter,
+      survivorSet: opts.survivorSet ?? DEFAULTS.survivorSet,
+      skip: opts.strategy === "band-volume" ? (opts.skip ?? DEFAULTS.skip) : 0,
       fixed: opts.fixed ?? [],
     },
+    filteredOut: (opts.universeFilter ?? DEFAULTS.universeFilter) === "longtail" ? ds.longtail!.excluded.size : 0,
     survivors,
     graveyard,
     gap: graveyard.totalReturn - survivors.totalReturn,
@@ -86,7 +90,7 @@ function lastCloseAtOrBefore(ds: Dataset, i: number, day: number): number {
 function rankList(ds: Dataset, strategy: StrategyName, sunday: number): number[] | null {
   const r = ds.ranks.get(sunday);
   if (!r) return null;
-  return strategy === "top-volume" ? r.volume : r.market_cap;
+  return strategy === "top-mcap" ? r.market_cap : r.volume;
 }
 
 function resolveFixed(universe: UniverseCoin[], wanted: string[]): number[] {
@@ -106,7 +110,17 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
   const n = opts.n ?? DEFAULTS.n;
   const c = (opts.costBps ?? DEFAULTS.costBps) / 10_000;
   const deathMode = opts.deathMode ?? DEFAULTS.deathMode;
-  const inUniverse = (i: number) => which === "graveyard" || ds.universe[i]!.status !== "inactive";
+  const filter = opts.universeFilter ?? DEFAULTS.universeFilter;
+  if (filter === "longtail" && !ds.longtail) throw new Error("universeFilter longtail needs longtail.json (python3 -m pipeline longtail)");
+  const excluded = filter === "longtail" ? ds.longtail!.excluded : new Map<number, string>();
+  const skip = opts.strategy === "band-volume" ? Math.max(0, opts.skip ?? DEFAULTS.skip) : 0;
+  let todayTop: Set<number> | null = null;
+  if (which === "survivors" && (opts.survivorSet ?? DEFAULTS.survivorSet) === "today-top") {
+    const lastSunday = Math.max(...ds.ranks.keys());
+    todayTop = new Set(ds.ranks.get(lastSunday)?.volume ?? []);
+  }
+  const inUniverse = (i: number) => !excluded.has(i) && (which === "graveyard" ||
+    (todayTop ? todayTop.has(i) : ds.universe[i]!.status !== "inactive"));
   const deaths = ds.universe.map((_, i) => deathOf(ds, i));
   const fixedIdx = opts.strategy === "fixed" ? resolveFixed(ds.universe, opts.fixed ?? []).filter(inUniverse) : [];
 
@@ -195,9 +209,12 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
       candidates = list;
     }
     const targets: number[] = [];
+    const cap = opts.strategy === "index-volume" ? Infinity : n;
+    let skipped = 0;
     for (const i of candidates) {
-      if (targets.length >= n) break;
+      if (targets.length >= cap) break;
       if (i < 0 || i >= ds.universe.length || !inUniverse(i)) continue; // survivors: same order, inactive filtered
+      if (skipped < skip) { skipped++; continue; } // band: rank position within this run's visible list
       if (isDeadBy(i, d)) continue;
       const needSunday = opts.strategy !== "fixed";
       if ((needSunday && !has(i, sunday)) || !has(i, d)) {

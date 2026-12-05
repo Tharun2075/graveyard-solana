@@ -40,11 +40,23 @@ export type RanksFile =
 export type PriceEntry = (number | null)[] | [number | string, number | null][] | null;
 export type PricesFile = PriceEntry[] | Record<string, PriceEntry>;
 
+/** public/data/longtail.json: coins that are NOT Solana long-tail tokens (STRATEGY.md, axis 1). */
+export interface LongtailFile {
+  version: number;
+  rule: string;
+  data_version?: number | string | null;
+  checked?: number;
+  excluded: { id: string; symbol?: string; status?: string; reason: string }[];
+  incomplete?: boolean;
+}
+
 export interface RawDataset {
   version: VersionFile;
   universe: UniverseCoin[];
   ranks: RanksFile;
   prices: PricesFile;
+  /** Optional: needed only for universeFilter "longtail". */
+  longtail?: LongtailFile | null;
 }
 
 export type FaultKind = "gap" | "unranked" | "dead" | "fetch_failed" | "dup" | "no_ranks";
@@ -71,9 +83,18 @@ export interface Dataset {
   /** Faults found while loading (fetch_failed, dup). Copied into every run's fault table. */
   loadFaults: Fault[];
   incomplete: boolean;
+  /** Coin indexes excluded by the long-tail filter, with the reason; null when longtail.json was not given. */
+  longtail: { excluded: Map<number, string>; rule: string; version: number } | null;
 }
 
-export type StrategyName = "top-volume" | "top-mcap" | "fixed";
+/**
+ * top-volume / top-mcap: top N of the weekly list. band-volume: skip the first `skip` (default 50) coins
+ * by volume, buy the next N. index-volume: every coin in the weekly top-200 volume list (N ignored).
+ */
+export type StrategyName = "top-volume" | "top-mcap" | "band-volume" | "index-volume" | "fixed";
+/** all: every coin. longtail: coins in longtail.json excluded (stablecoins, wrapped/bridged, non-Solana home chain). */
+export type UniverseFilter = "all" | "longtail";
+export type SurvivorSet = "listed" | "today-top";
 /** exit: sell at death_price on death_date (headline, lower bound). zero: mark to zero at death (upper bound). */
 export type DeathMode = "exit" | "zero";
 
@@ -83,6 +104,16 @@ export interface RunOptions {
   /** Cost per side in basis points (DEX fee + slippage). Default 50. */
   costBps?: number;
   deathMode?: DeathMode;
+  /** Default "all". */
+  universeFilter?: UniverseFilter;
+  /**
+   * Who counts as a "survivor" in the biased run. listed (default): every coin still listed on Coingecko today.
+   * today-top: only coins in the LAST weekly top-200-by-volume list (the look-ahead list most retail backtests use;
+   * DATA-PLAN.md section 1 "TODAY'S-LIST"). The full run is the same in both modes.
+   */
+  survivorSet?: SurvivorSet;
+  /** For strategy "band-volume": coins to skip at the top of the list. Default 50. */
+  skip?: number;
   /** For strategy "fixed": coin ids, symbols or Solana addresses. */
   fixed?: string[];
   startDate?: string;
@@ -134,6 +165,8 @@ export interface DeadCoin {
 
 export interface CompareResult {
   options: Required<Omit<RunOptions, "fixed" | "startDate" | "endDate">> & { fixed: string[] };
+  /** Excluded-coin count of the long-tail filter (0 for "all"). */
+  filteredOut: number;
   survivors: RunResult;
   graveyard: RunResult;
   /** graveyard.totalReturn - survivors.totalReturn (fraction; x100 = percentage points). */

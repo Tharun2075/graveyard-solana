@@ -210,6 +210,19 @@ def death_info(series, status, end_o):
     return None, None, None, None
 
 
+FORMULA_LEAD = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_text(v):
+    """Neutralise a TEXT cell for spreadsheets: coin names/symbols are attacker-controlled, so a
+    value starting with = + - @ TAB or CR gets a leading single quote (never a formula in Excel).
+    Only for string fields; numbers are written as numbers (negative values stay numeric)."""
+    if v is None:
+        return ""
+    v = str(v)
+    return "'" + v if v.startswith(FORMULA_LEAD) else v
+
+
 def sig6(x):
     return None if x is None else float(f"{x:.6g}")
 
@@ -229,12 +242,12 @@ def solana_coins(active, inactive):
     return coins
 
 
-def run(client, out_dir, cache_dir, start, end, min_days=30, workers=8, limit=0, review_dir=None):
+def run(client, out_dir, cache_dir, start, end, min_days=30, workers=8, limit=0, review_dir=None, list_max_age=86400):
     t0 = time.time()
     start_o, end_o = ordn(start), ordn(end)
     base_version = int(read_version(out_dir).get("version") or 0)  # CAS: read before any work
-    active = load_list(client, "active", cache_dir)
-    inactive = load_list(client, "inactive", cache_dir)
+    active = load_list(client, "active", cache_dir, max_age=list_max_age)
+    inactive = load_list(client, "inactive", cache_dir, max_age=list_max_age)
     coins = solana_coins(active, inactive)
     ids = sorted(coins)
     if limit:  # smoke runs only: first N of each status
@@ -358,9 +371,10 @@ def run(client, out_dir, cache_dir, start, end, min_days=30, workers=8, limit=0,
         pk_o = max((o for o in s if o <= dd), key=lambda o: (s[o][0], -o))
         pk = s[pk_o][0]
         dd_pct = round(u["death_price"] / pk - 1, 4) if pk else None
-        w.writerow([u["id"], u["symbol"], u["name"], u["addr"], u["status"], u["death_reason"], u["death_basis"],
-                    u["death_date"], u["death_price"], sig6(pk), iso(pk_o), dd_pct, u["onchain_last_date"] or "",
-                    u["source"]])
+        t = csv_text
+        w.writerow([t(u["id"]), t(u["symbol"]), t(u["name"]), t(u["addr"]), t(u["status"]), t(u["death_reason"]),
+                    t(u["death_basis"]), t(u["death_date"]), u["death_price"], sig6(pk), t(iso(pk_o)), dd_pct,
+                    t(u["onchain_last_date"]), t(u["source"])])
 
     files = {
         "universe.json": json.dumps(universe, separators=(",", ":"), ensure_ascii=False).encode(),

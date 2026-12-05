@@ -80,8 +80,19 @@ export function loadDataset(raw: RawDataset): Dataset {
     ranks.set(dayIndex(start, date), { volume: r.volume ?? [], market_cap: r.market_cap ?? [] });
   }
 
-  const incomplete = Boolean(version.incomplete) || (version.fetch_failed?.length ?? 0) > 0;
-  return { version, start, end, days, universe, closes, firstDay, lastDay, ranks, loadFaults, incomplete };
+  let longtail: Dataset["longtail"] = null;
+  if (raw.longtail) {
+    const byId = new Map(universe.map((c, i) => [c.id, i] as const));
+    const excluded = new Map<number, string>();
+    for (const x of raw.longtail.excluded ?? []) {
+      const i = byId.get(x.id);
+      if (i !== undefined) excluded.set(i, x.reason);
+    }
+    longtail = { excluded, rule: raw.longtail.rule, version: raw.longtail.version };
+  }
+
+  const incomplete = Boolean(version.incomplete) || (version.fetch_failed?.length ?? 0) > 0 || Boolean(raw.longtail?.incomplete);
+  return { version, start, end, days, universe, closes, firstDay, lastDay, ranks, loadFaults, incomplete, longtail };
 }
 
 function priceEntry(prices: RawDataset["prices"], i: number): PriceEntry {

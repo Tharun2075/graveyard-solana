@@ -1,0 +1,2504 @@
+{
+"version": 1,
+"built_at": "2026-12-05T00:14:40+00:00",
+"data_version": 2,
+"data_hash": "3adce607938987a51d665e962e7083c09b386a2ea432a1f2f71715623f1cc1c4",
+"rule": "exclude when home chain != solana (listed: /coins/{id} asset_platform_id; delisted: any non-solana platform address in /coins/list?status=inactive) or a category name matches /stablecoin|wrapped|bridged|liquid stak|tokenized|restaking/i",
+"checked": 1401,
+"classified_by_platforms_only": 119,
+"excluded_count": 415,
+"excluded": [
+{
+"id": "aave",
+"symbol": "aave",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "abrdn-physical-platinum-shares-etf-ondo-tokenized",
+"symbol": "pplton",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ac-milan-fan-token",
+"symbol": "acm",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "accenture-ondo-tokenized-stock",
+"symbol": "acnon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "aethir",
+"symbol": "ath",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "agora-dollar",
+"symbol": "ausd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "aixbt",
+"symbol": "aixbt",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "alethea-artificial-liquid-intelligence-token",
+"symbol": "ali",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "alfa-romeo-racing-orlen-fan-token",
+"symbol": "sauber",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "alibaba-group-holding-backpack-securities",
+"symbol": "baba",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "alibaba-ondo-tokenized-stock",
+"symbol": "babaon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "allunity-chf",
+"symbol": "chfau",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "alphabet-class-a-ondo-tokenized-stock",
+"symbol": "googlon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "alphabet-xstock",
+"symbol": "googlx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "amazon-ondo-tokenized-stock",
+"symbol": "amznon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "amazon-xstock",
+"symbol": "amznx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "amd-ondo-tokenized-stock",
+"symbol": "amdon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "anduril-prestocks-2",
+"symbol": "anduril",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "anthropic-ondo-tokenized-stock",
+"symbol": "anton",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "anthropic-prestocks-2",
+"symbol": "anthropic",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "anthropic-xstock",
+"symbol": "antx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "apecoin",
+"symbol": "ape",
+"status": "active",
+"reason": "home chain native (no platform)"
+},
+{
+"id": "apollo-diversified-credit-securitize-fund",
+"symbol": "acred",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "apple-ondo-tokenized-stock",
+"symbol": "aaplon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "apple-xstock",
+"symbol": "aaplx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "applied-materials-ondo-tokenized-stocks",
+"symbol": "amaton",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "apu-s-club",
+"symbol": "apu",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "apxusd",
+"symbol": "apxusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "apyusd",
+"symbol": "apyusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "argentine-football-association-fan-token",
+"symbol": "arg",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "arista-networks-ondo-tokenized-stocks",
+"symbol": "aneton",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "arm-holdings-plc-ondo-tokenized-stock",
+"symbol": "armon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "arsenal-fan-token",
+"symbol": "afc",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "as-roma-fan-token",
+"symbol": "asr",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "asml-holding-nv-ondo-tokenized-stock",
+"symbol": "asmlon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "aspecta",
+"symbol": "asp",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "aston-villa-fan-token",
+"symbol": "avl",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "atlantis-coin-2",
+"symbol": "atc",
+"status": "active",
+"reason": "home chain native (no platform)"
+},
+{
+"id": "atletico-madrid",
+"symbol": "atm",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "audius",
+"symbol": "audio",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "autonolas",
+"symbol": "olas",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "axycoin",
+"symbol": "axyc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "baby-doge-coin",
+"symbol": "babydoge",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "basic-attention-token",
+"symbol": "bat",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "bedrock-btc",
+"symbol": "brbtc",
+"status": "inactive",
+"reason": "multi-chain: aptos,base,berachain ..."
+},
+{
+"id": "bending-spoons-xstock",
+"symbol": "bspx",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "bilira",
+"symbol": "tryb",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "billions-network",
+"symbol": "bill",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "binance-staked-sol",
+"symbol": "bnsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "bio-protocol",
+"symbol": "bio",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "bitget-staked-sol",
+"symbol": "bgsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "bitget-wallet-token",
+"symbol": "bwb",
+"status": "inactive",
+"reason": "multi-chain: base,the-open-network"
+},
+{
+"id": "bitrise-token",
+"symbol": "brise",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "black-agnus",
+"symbol": "ftw",
+"status": "inactive",
+"reason": "multi-chain: arbitrum-one,base,binance-smart-chain ..."
+},
+{
+"id": "black-mirror",
+"symbol": "mirror",
+"status": "inactive",
+"reason": "multi-chain: base,binance-smart-chain"
+},
+{
+"id": "blackrock-daily-reinvestment-stablecoin-reserve-vehicle",
+"symbol": "brsrv",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "blackrock-usd-institutional-digital-liquidity-fund",
+"symbol": "buidl",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "blazestake-staked-sol",
+"symbol": "bsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "blockchain-usd",
+"symbol": "usdb",
+"status": "active",
+"reason": "home chain robinhood"
+},
+{
+"id": "bonk-staked-sol",
+"symbol": "bonksol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "borpatoken",
+"symbol": "gorples",
+"status": "inactive",
+"reason": "multi-chain: arbitrum-one,base,binance-smart-chain ..."
+},
+{
+"id": "bridged-maga-wormhole",
+"symbol": "trump",
+"status": "active",
+"reason": "category Bridged-Tokens"
+},
+{
+"id": "broadcom-ondo-tokenized-stock",
+"symbol": "avgoon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "broadcom-xstock",
+"symbol": "avgox",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "brz",
+"symbol": "brz",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "bybit-staked-sol",
+"symbol": "bbsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "c8ntinuum",
+"symbol": "ctm",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "capybobo",
+"symbol": "pybobo",
+"status": "active",
+"reason": "home chain the-open-network"
+},
+{
+"id": "carv",
+"symbol": "carv",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "cash-4",
+"symbol": "cash",
+"status": "active",
+"reason": "category Stablecoins"
+},
+{
+"id": "catcoin-cash",
+"symbol": "cat",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "chaingpt",
+"symbol": "cgpt",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "chainlink",
+"symbol": "link",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "chevron-ondo-tokenized-stock",
+"symbol": "cvxon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "chex-token",
+"symbol": "chex",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "chiliz",
+"symbol": "chz",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "chip-2",
+"symbol": "chip",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "choise",
+"symbol": "cho",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "circle-internet-group-ondo-tokenized-stock",
+"symbol": "crclon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "circle-xstock",
+"symbol": "crclx",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "clearpool",
+"symbol": "cpool",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "cliza",
+"symbol": "cliza",
+"status": "inactive",
+"reason": "multi-chain: base"
+},
+{
+"id": "coca-cola-ondo-tokenized-stock",
+"symbol": "koon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "coin98",
+"symbol": "c98",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "coinbase-ondo-tokenized-stock",
+"symbol": "coinon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "coinbase-wrapped-btc",
+"symbol": "cbbtc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "coinbase-xstock",
+"symbol": "coinx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "common-2",
+"symbol": "common",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "concierge-io",
+"symbol": "ava",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "connect-token-wct",
+"symbol": "wct",
+"status": "active",
+"reason": "home chain optimistic-ethereum"
+},
+{
+"id": "coreweave-ondo-tokenized",
+"symbol": "crwvon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "corgiai",
+"symbol": "corgiai",
+"status": "active",
+"reason": "home chain cronos"
+},
+{
+"id": "corn-3",
+"symbol": "corn",
+"status": "active",
+"reason": "home chain corn"
+},
+{
+"id": "cortex-2",
+"symbol": "cx",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "costco-ondo-tokenized-stock",
+"symbol": "coston",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "creo-engine",
+"symbol": "creo",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "cross-the-ages",
+"symbol": "cta",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "cryptogpt-token",
+"symbol": "lai",
+"status": "inactive",
+"reason": "multi-chain: binance-smart-chain,ethereum"
+},
+{
+"id": "cudis",
+"symbol": "cudis",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "dao-maker",
+"symbol": "dao",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "de-fi",
+"symbol": "defi",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "deapcoin",
+"symbol": "dep",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "degen-base",
+"symbol": "degen",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "dego-finance",
+"symbol": "dego",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "dell-technologies-ondo-tokenized",
+"symbol": "dellon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "delorean",
+"symbol": "dmc",
+"status": "active",
+"reason": "home chain sui"
+},
+{
+"id": "delysium",
+"symbol": "agi",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "department-of-government-efficiency",
+"symbol": "doge",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "dephy-network",
+"symbol": "phy",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "dfdv-staked-sol",
+"symbol": "dfdvsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "dog-go-to-the-moon-rune",
+"symbol": "dog",
+"status": "active",
+"reason": "home chain ordinals"
+},
+{
+"id": "dogelon-mars",
+"symbol": "elon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "doublezero-staked-sol",
+"symbol": "dzsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "draftkings-backpack-securities",
+"symbol": "dkng",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "drift-staked-sol",
+"symbol": "dsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "eclipse-3",
+"symbol": "es",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "edel",
+"symbol": "edel",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "eli-lilly-ondo-tokenized-stock",
+"symbol": "llyon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "estatex",
+"symbol": "esx",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "ethena",
+"symbol": "ena",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ethena-staked-usde",
+"symbol": "susde",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ethena-usde",
+"symbol": "usde",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ethereum-meta",
+"symbol": "ethm",
+"status": "inactive",
+"reason": "multi-chain: binance-smart-chain,ethereum,polygon-pos"
+},
+{
+"id": "ethereum-wormhole",
+"symbol": "eth",
+"status": "active",
+"reason": "category Bridged-Tokens"
+},
+{
+"id": "euro-coin",
+"symbol": "eurc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "eusd-2",
+"symbol": "eusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "exxon-mobil-ondo-tokenized-stocks",
+"symbol": "xomon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "fc-barcelona-fan-token",
+"symbol": "bar",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "first-digital-usd",
+"symbol": "fdusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "flock-2",
+"symbol": "flock",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "fluent-network",
+"symbol": "blend",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "football-fun",
+"symbol": "fun",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "foxsy-ai",
+"symbol": "foxsy",
+"status": "active",
+"reason": "home chain elrond"
+},
+{
+"id": "frax-share",
+"symbol": "frax",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "frax-usd",
+"symbol": "frxusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ftx-token",
+"symbol": "ftt",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "gala",
+"symbol": "gala",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "galatasaray-fan-token",
+"symbol": "gal",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "gamercoin",
+"symbol": "ghx",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "gate-staked-sol",
+"symbol": "gtsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "gate-wrapped-btc",
+"symbol": "gtbtc",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "geodnet",
+"symbol": "geod",
+"status": "active",
+"reason": "home chain polygon-pos"
+},
+{
+"id": "ggez1",
+"symbol": "ggez1",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "global-dollar",
+"symbol": "usdg",
+"status": "active",
+"reason": "category Stablecoins"
+},
+{
+"id": "global-x-copper-miners-etf-ondo-tokenized-etf",
+"symbol": "copxon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "glue",
+"symbol": "wglue",
+"status": "inactive",
+"reason": "multi-chain: avalanche,base,binance-smart-chain ..."
+},
+{
+"id": "gmt-token",
+"symbol": "gomining",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "gold-xstock",
+"symbol": "gldx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "grix",
+"symbol": "grix",
+"status": "inactive",
+"reason": "multi-chain: arbitrum-one,ethereum"
+},
+{
+"id": "gunz",
+"symbol": "gun",
+"status": "active",
+"reason": "home chain avalanche"
+},
+{
+"id": "harrypotterobamasonic10in",
+"symbol": "bitcoin",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "hashnote-usyc",
+"symbol": "usyc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "hastra-auto",
+"symbol": "auto",
+"status": "active",
+"reason": "category Liquid Staking"
+},
+{
+"id": "hastra-prime",
+"symbol": "prime",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "hastra-wrapped-ylds",
+"symbol": "wylds",
+"status": "active",
+"reason": "category Wrapped-Tokens"
+},
+{
+"id": "helius-staked-sol",
+"symbol": "hsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "hex-trust-wrapped-xrp",
+"symbol": "wxrp",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "heyanon",
+"symbol": "anon",
+"status": "active",
+"reason": "home chain sonic"
+},
+{
+"id": "hims-hers-health-ondo-tokenized-stock",
+"symbol": "himson",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "holoworld",
+"symbol": "holo",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "home",
+"symbol": "home",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "houdini-swap",
+"symbol": "lock",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "hylo-staked-sol",
+"symbol": "hylosol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "hylo-usd",
+"symbol": "hyusd",
+"status": "active",
+"reason": "category Stablecoins"
+},
+{
+"id": "ibm-ondo-tokenized-stock",
+"symbol": "ibmon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ignition-fbtc",
+"symbol": "fbtc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "imagen-ai",
+"symbol": "image",
+"status": "inactive",
+"reason": "multi-chain: ethereum"
+},
+{
+"id": "imo",
+"symbol": "imo",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "infinex-2",
+"symbol": "inx",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "injective-protocol",
+"symbol": "inj",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "instadapp",
+"symbol": "fluid",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "intel-ondo-tokenized-stock",
+"symbol": "intcon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "intel-xstock",
+"symbol": "intcx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "inter-milan-fan-token",
+"symbol": "inter",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "invesco-qqq-etf-ondo-tokenized-etf",
+"symbol": "qqqon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "iren-ondo-tokenized-stock",
+"symbol": "irenon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ishares-20-year-treasury-bond-etf-ondo-tokenized-etf",
+"symbol": "tlton",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ishares-china-large-cap-etf-ondo-tokenized",
+"symbol": "fxion",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ishares-core-s-p-500-etf-ondo-tokenized-etf",
+"symbol": "ivvon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ishares-gold-trust-ondo-tokenized-stock",
+"symbol": "iauon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ishares-silver-trust-ondo-tokenized-stock",
+"symbol": "slvon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "island-token",
+"symbol": "island",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "janus-henderson-anemoy-aaa-clo-fund",
+"symbol": "jaaa",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "jito-governance-token",
+"symbol": "jto",
+"status": "active",
+"reason": "category Liquid Staking Governance Tokens"
+},
+{
+"id": "jito-staked-sol",
+"symbol": "jitosol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "jpmorgan-chase-ondo-tokenized-stock",
+"symbol": "jpmon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "jpool",
+"symbol": "jsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "jupiter-staked-sol",
+"symbol": "jupsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "jupusd",
+"symbol": "jupusd",
+"status": "active",
+"reason": "home chain native (no platform)"
+},
+{
+"id": "juventus-fan-token",
+"symbol": "juv",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "kalshi-prestocks",
+"symbol": "kalshi",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "kendu-inu",
+"symbol": "kendu",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "kiboshib",
+"symbol": "kibshi",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "kyros-restaked-sol",
+"symbol": "kysol",
+"status": "active",
+"reason": "category Restaking"
+},
+{
+"id": "layer3",
+"symbol": "l3",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "lingo",
+"symbol": "lingo",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "loaded-lions",
+"symbol": "lion",
+"status": "active",
+"reason": "home chain cronos"
+},
+{
+"id": "lombard-staked-btc",
+"symbol": "lbtc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "luna-by-virtuals",
+"symbol": "luna",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "lydia-coin",
+"symbol": "usad",
+"status": "active",
+"reason": "home chain native (no platform)"
+},
+{
+"id": "m2-global-wealth-limited-mmx",
+"symbol": "mmx",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "magic-internet-money-runes",
+"symbol": "mim",
+"status": "active",
+"reason": "home chain native (no platform)"
+},
+{
+"id": "manchester-city-fan-token",
+"symbol": "city",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "mara-holdings-ondo-tokenized-stock",
+"symbol": "maraon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "marinade",
+"symbol": "mnde",
+"status": "active",
+"reason": "category Liquid Staking Governance Tokens"
+},
+{
+"id": "marvell-technology-ondo-tokenized-stock",
+"symbol": "mrvlon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "mastercard-ondo-tokenized-stock",
+"symbol": "maon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "math",
+"symbol": "math",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "matrixdock-gold",
+"symbol": "xaum",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "mcdonald-s-xstock",
+"symbol": "mcdx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "meta-platforms-ondo-tokenized-stock",
+"symbol": "metaon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "meta-xstock",
+"symbol": "metax",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "mexc-staked-sol",
+"symbol": "mxsol",
+"status": "active",
+"reason": "category Liquid Staked SOL"
+},
+{
+"id": "micron-technology-backpack-securities",
+"symbol": "mu",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "micron-technology-ondo-tokenized-stock",
+"symbol": "muon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "microsoft-ondo-tokenized-stock",
+"symbol": "msfton",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "microsoft-xstock",
+"symbol": "msftx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "microstrategy-ondo-tokenized-stock",
+"symbol": "mstron",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "microstrategy-xstock",
+"symbol": "mstrx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "mimbogamegroup",
+"symbol": "mgg",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "moew",
+"symbol": "moew",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "moon-app",
+"symbol": "app",
+"status": "inactive",
+"reason": "multi-chain: binance-smart-chain,ethereum,injective"
+},
+{
+"id": "mp-materials-ondo-tokenized",
+"symbol": "mpon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "msol",
+"symbol": "msol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "muhdo-hub",
+"symbol": "dna",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "my-lovely-coin",
+"symbol": "mlc",
+"status": "active",
+"reason": "home chain polygon-pos"
+},
+{
+"id": "napoli-fan-token",
+"symbol": "nap",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "nasdaq-xstock",
+"symbol": "qqqx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "nebius-group-ondo-tokenized",
+"symbol": "nbison",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "nest-blackopal-liquidstone-ii-vault",
+"symbol": "nopal",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "netflix-ondo-tokenized-stock",
+"symbol": "nflxon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "neuralai",
+"symbol": "neural",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ninja-squad",
+"symbol": "nst",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "non-playable-coin",
+"symbol": "npc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "nvidia-backpack-securities",
+"symbol": "nvda",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "nvidia-ondo-tokenized-stock",
+"symbol": "nvdaon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "nvidia-xstock",
+"symbol": "nvdax",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "og-fan-token",
+"symbol": "og",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "okx-wrapped-btc",
+"symbol": "xbtc",
+"status": "active",
+"reason": "home chain aptos"
+},
+{
+"id": "olympique-de-marseille-fan-token",
+"symbol": "om",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "olympus",
+"symbol": "ohm",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "omnibridge-bridged-zcash-solana",
+"symbol": "zec",
+"status": "active",
+"reason": "category Bridged-Tokens"
+},
+{
+"id": "ondo-high-growth-powered-by-blackrock",
+"symbol": "blkgrwon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ondo-magnificent-7-and-crypto-portfolio",
+"symbol": "mag7xon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ondo-us-dollar-yield",
+"symbol": "usdy",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "onyc",
+"symbol": "onyc",
+"status": "active",
+"reason": "category Yield-Bearing Stablecoin"
+},
+{
+"id": "open-usd",
+"symbol": "ousd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "openai-prestocks-2",
+"symbol": "openai",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "openai-tessera-pre-ipo",
+"symbol": "topenai",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "openeden-open-dollar",
+"symbol": "usdo",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ora-coin",
+"symbol": "ora",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "oracle-ondo-tokenized-stock",
+"symbol": "orclon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "oraichain-token",
+"symbol": "orai",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "orderly-network",
+"symbol": "order",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ordinals",
+"symbol": "ordi",
+"status": "active",
+"reason": "home chain ordinals"
+},
+{
+"id": "osaka-protocol",
+"symbol": "osak",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ousg",
+"symbol": "ousg",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "ox-fun",
+"symbol": "ox",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "paal-ai",
+"symbol": "paal",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "palantir-technologies-ondo-tokenized-stock",
+"symbol": "pltron",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "pancakeswap-token",
+"symbol": "cake",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "paradex",
+"symbol": "dime",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "parcl",
+"symbol": "prcl",
+"status": "active",
+"reason": "category Tokenized Real Estate"
+},
+{
+"id": "paris-saint-germain-fan-token",
+"symbol": "psg",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "pax-gold",
+"symbol": "paxg",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "paxos-standard",
+"symbol": "usdp",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "paypal-usd",
+"symbol": "pyusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "peaq-2",
+"symbol": "peaq",
+"status": "active",
+"reason": "home chain peaq"
+},
+{
+"id": "pepecoin-2",
+"symbol": "pepecoin",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "phantom-staked-sol",
+"symbol": "psol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "pocket-network",
+"symbol": "pokt",
+"status": "active",
+"reason": "home chain native (no platform)"
+},
+{
+"id": "polymarket-prestocks",
+"symbol": "polymarket",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "portal-2",
+"symbol": "portal",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "portugal-national-team-fan-token",
+"symbol": "por",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "proshares-ultrapro-qqq-ondo-tokenized",
+"symbol": "tqqqon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "qualcomm-ondo-tokenized-stock",
+"symbol": "qcomon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "quantus",
+"symbol": "qtc",
+"status": "active",
+"reason": "home chain native (no platform)"
+},
+{
+"id": "quiztok",
+"symbol": "qtcon",
+"status": "inactive",
+"reason": "multi-chain: ethereum"
+},
+{
+"id": "re-protocol-reusd",
+"symbol": "reusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "realio-network",
+"symbol": "rio",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "rekt-4",
+"symbol": "rekt",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "render-token",
+"symbol": "render",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "renzo",
+"symbol": "rez",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "renzo-restaked-sol",
+"symbol": "ezsol",
+"status": "active",
+"reason": "category Restaking"
+},
+{
+"id": "reservoir",
+"symbol": "dam",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "reservoir-rusd",
+"symbol": "rusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "rhea-2",
+"symbol": "rhea",
+"status": "active",
+"reason": "home chain near-protocol"
+},
+{
+"id": "richquack",
+"symbol": "quack",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "rif-token",
+"symbol": "rif",
+"status": "active",
+"reason": "home chain rootstock"
+},
+{
+"id": "rivalz-network",
+"symbol": "riz",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "robinhood-markets-ondo-tokenized-stock",
+"symbol": "hoodon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "robinhood-xstock",
+"symbol": "hoodx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "roblox-backpack-securities",
+"symbol": "rblx",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "robostrategy-backpack-securities",
+"symbol": "bot",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "ronaldinho-coin",
+"symbol": "star10",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "rootstock",
+"symbol": "rbtc",
+"status": "active",
+"reason": "home chain rootstock"
+},
+{
+"id": "rune-pups",
+"symbol": "pups",
+"status": "active",
+"reason": "home chain ordinals"
+},
+{
+"id": "salesforce-ondo-tokenized-stock",
+"symbol": "crmon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "sanctum-2",
+"symbol": "sanc",
+"status": "active",
+"reason": "category Liquid Staking Governance Tokens"
+},
+{
+"id": "sandisk-corporation-xstock",
+"symbol": "sndkx",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "sandisk-ondo-tokenized",
+"symbol": "sndkon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "schuman-europ",
+"symbol": "europ",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "securitize-corp",
+"symbol": "secz",
+"status": "active",
+"reason": "home chain avalanche"
+},
+{
+"id": "serum",
+"symbol": "srm",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "shopify-ondo-tokenized-stock",
+"symbol": "shopon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "sidekick",
+"symbol": "k",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "silencio",
+"symbol": "slc",
+"status": "active",
+"reason": "home chain peaq"
+},
+{
+"id": "simon-s-cat",
+"symbol": "cat",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "sk-hynix-backpack-securities",
+"symbol": "skhy",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "skate",
+"symbol": "skate",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "smardex",
+"symbol": "sdex",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "snowflake-ondo-tokenized-stock",
+"symbol": "snowon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "socean-staked-sol",
+"symbol": "inf",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "societe-generale-forge-eurcv",
+"symbol": "eurcv",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "sodax",
+"symbol": "soda",
+"status": "active",
+"reason": "home chain sonic"
+},
+{
+"id": "sofiusd",
+"symbol": "sofid",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "solana",
+"symbol": "sol",
+"status": "active",
+"reason": "home chain native (no platform)"
+},
+{
+"id": "solana-bridged-trx-solana",
+"symbol": "trx",
+"status": "active",
+"reason": "category Bridged-Tokens"
+},
+{
+"id": "solayer",
+"symbol": "layer",
+"status": "active",
+"reason": "category Restaking"
+},
+{
+"id": "solayer-staked-sol",
+"symbol": "ssol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "solidus-aitech",
+"symbol": "acn",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "solv-btc",
+"symbol": "solvbtc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "solv-protocol-solvbtc-bbn",
+"symbol": "xsolvbtc",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "solv-protocol-solvbtc-jupiter",
+"symbol": "solvbtc.jup",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "sp500-xstock",
+"symbol": "spyx",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "spacex-backpack-securities",
+"symbol": "spcx",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "spacex-ondo-tokenized-stock",
+"symbol": "spcxon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "spacex-prestocks-2",
+"symbol": "spacex",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "spacex-republic-pre-ipo",
+"symbol": "prespcx",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "spacex-xstocks",
+"symbol": "spcxx",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "spdr-gold-shares-ondo-tokenized",
+"symbol": "gldon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "spdr-s-p-500-etf-ondo-tokenized-etf",
+"symbol": "spyon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "spx6900",
+"symbol": "spx",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "stader",
+"symbol": "sd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "standx-dusd",
+"symbol": "dusd",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "starknet",
+"symbol": "strk",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "straitsx-xusd",
+"symbol": "xusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "strategy-pp-variable-xstock",
+"symbol": "strcx",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "strategy-stretch-preferred-ondo-tokenized",
+"symbol": "strcon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "strikecoin",
+"symbol": "strx",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "suku",
+"symbol": "suku",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "super-micro-computer-ondo-tokenized-stock",
+"symbol": "smcion",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "superstate-short-duration-us-government-securities-fund-ustb",
+"symbol": "ustb",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "surge-4",
+"symbol": "surge",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "susdai",
+"symbol": "susdai",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "sushi",
+"symbol": "sushi",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "sweatcoin",
+"symbol": "sweat",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "swissborg",
+"symbol": "borg",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "syrupusdc",
+"symbol": "syrupusdc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "taiwan-semiconductor-manufacturing-ondo-tokenized-stock",
+"symbol": "tsmon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "take-two-interactive-software-backpack-securities",
+"symbol": "ttwo",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "tbtc",
+"symbol": "tbtc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "tesla-ondo-tokenized-stock",
+"symbol": "tslaon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "tesla-xstock",
+"symbol": "tslax",
+"status": "active",
+"reason": "home chain arbitrum-one"
+},
+{
+"id": "tether",
+"symbol": "usdt",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "tether-gold-tokens",
+"symbol": "xaut0",
+"status": "active",
+"reason": "home chain hyperevm"
+},
+{
+"id": "tether-usd-wormhole-from-ethereum",
+"symbol": "usdt",
+"status": "active",
+"reason": "category Bridged USDT"
+},
+{
+"id": "the-doge-nft",
+"symbol": "dog",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "the-vault-staked-sol",
+"symbol": "vsol",
+"status": "active",
+"reason": "category Liquid Staking Tokens"
+},
+{
+"id": "threshold-network-token",
+"symbol": "t",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "tokenised-gbp",
+"symbol": "tgbp",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "tottenham-hotspur-fc-fan-token",
+"symbol": "spurs",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "trabzonspor-fan-token",
+"symbol": "tra",
+"status": "active",
+"reason": "home chain chiliz"
+},
+{
+"id": "tracyai-by-virtuals",
+"symbol": "tracy",
+"status": "inactive",
+"reason": "multi-chain: binance-smart-chain"
+},
+{
+"id": "tree-capital",
+"symbol": "tree",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "trump-media-technology-group-corp-common-stock-backpack-securities",
+"symbol": "djt",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "turbo",
+"symbol": "turbo",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "twine",
+"symbol": "twine",
+"status": "active",
+"reason": "home chain robinhood"
+},
+{
+"id": "uber-ondo-tokenized-stock",
+"symbol": "uberon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "unitas",
+"symbol": "up",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "united-states-oil-fund-ondo-tokenized",
+"symbol": "usoon",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "universal-btc",
+"symbol": "unibtc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "usd-coin",
+"symbol": "usdc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "usd-coin-wormhole-from-ethereum",
+"symbol": "usdcet",
+"status": "active",
+"reason": "category Bridged USDC"
+},
+{
+"id": "usd-infra",
+"symbol": "usd.infra",
+"status": "active",
+"reason": "category Stablecoins"
+},
+{
+"id": "usd1-wlfi",
+"symbol": "usd1",
+"status": "active",
+"reason": "home chain binance-smart-chain"
+},
+{
+"id": "usdgo",
+"symbol": "usdgo",
+"status": "active",
+"reason": "category Stablecoins"
+},
+{
+"id": "usds",
+"symbol": "usds",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "usdtb",
+"symbol": "usdtb",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "usdu",
+"symbol": "usdu",
+"status": "active",
+"reason": "category Yield-Bearing Stablecoin"
+},
+{
+"id": "usx",
+"symbol": "usx",
+"status": "active",
+"reason": "category Stablecoins"
+},
+{
+"id": "vaneck-treasury-fund",
+"symbol": "vbill",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "vertiv-ondo-tokenized",
+"symbol": "vrton",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "virtual-protocol",
+"symbol": "virtual",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "vitadao",
+"symbol": "vita",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "vnx-british-pound",
+"symbol": "vgbp",
+"status": "active",
+"reason": "category Stablecoins"
+},
+{
+"id": "vnx-euro",
+"symbol": "veur",
+"status": "inactive",
+"reason": "multi-chain: arbitrum-one,avalanche,base ..."
+},
+{
+"id": "wagmi-2",
+"symbol": "wagmi",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "whiterock",
+"symbol": "white",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "wilder-world",
+"symbol": "wild",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "wojak",
+"symbol": "wojak",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "woo-network",
+"symbol": "woo",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "world-liberty-financial",
+"symbol": "wlfi",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "world-mobile-token",
+"symbol": "wmtx",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "wormhole-bridged-hype",
+"symbol": "hype",
+"status": "active",
+"reason": "home chain unichain"
+},
+{
+"id": "wrapped-bitcoin",
+"symbol": "wbtc",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "wrapped-btc-wormhole",
+"symbol": "wbtc",
+"status": "active",
+"reason": "category Wrapped-Tokens"
+},
+{
+"id": "wrapped-ethereum-sollet",
+"symbol": "soeth",
+"status": "active",
+"reason": "category Wrapped-Tokens"
+},
+{
+"id": "wrapped-fragsol",
+"symbol": "wfragsol",
+"status": "active",
+"reason": "category Wrapped-Tokens"
+},
+{
+"id": "wrapped-frax",
+"symbol": "wfrax",
+"status": "active",
+"reason": "home chain fraxtal"
+},
+{
+"id": "wrapped-monad",
+"symbol": "wmon",
+"status": "active",
+"reason": "home chain monad"
+},
+{
+"id": "wrapped-savings-rusd",
+"symbol": "wsrusd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "wrapped-solana",
+"symbol": "wsol",
+"status": "active",
+"reason": "category Wrapped-Tokens"
+},
+{
+"id": "wrapped-sonic",
+"symbol": "ws",
+"status": "active",
+"reason": "home chain sonic"
+},
+{
+"id": "wrapped-zenbtc",
+"symbol": "zenbtc",
+"status": "active",
+"reason": "category Wrapped-Tokens"
+},
+{
+"id": "wrappedm-by-m0",
+"symbol": "wm",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "xborg",
+"symbol": "xbg",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "xmaquina",
+"symbol": "deus",
+"status": "active",
+"reason": "home chain base"
+},
+{
+"id": "xsgd",
+"symbol": "xsgd",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "yield-btc-b",
+"symbol": "ybtc.b",
+"status": "inactive",
+"reason": "multi-chain: avalanche,plume-network,starknet ..."
+},
+{
+"id": "yu",
+"symbol": "yu",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "zama",
+"symbol": "zama",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "zeus-netwok-zbtc",
+"symbol": "zbtc",
+"status": "active",
+"reason": "category Tokenized Assets"
+},
+{
+"id": "zignaly",
+"symbol": "zig",
+"status": "active",
+"reason": "home chain ethereum"
+},
+{
+"id": "zusd",
+"symbol": "zusd",
+"status": "inactive",
+"reason": "multi-chain: arbitrum-one,ethereum,stellar"
+}
+],
+"fetch_failed": [],
+"incomplete": false
+}

@@ -10,6 +10,8 @@ Status: plan from the data probe, 2026-12-04. Numbers marked (probe) were measur
   - Value at date D = state at D 00:00 UTC. GeckoTerminal day candles are shifted +1 day (candle D close/volume -> D+1 00:00) to match Coingecko daily points.
   - Window end default = today - 3 days (last completed UTC day, minus the 2-day revision period).
   - The CSV is `public/data/graveyard.csv` (not `public/graveyard.csv`); extra columns `status`, `death_reason`, `death_basis`, `source`; one row per coin with a `death_date` (delisted and listed zombies).
+  - 2026-12-05 lt-strategy: `public/data/longtail.json` = `{version, built_at, data_version, data_hash, rule, checked, classified_by_platforms_only, excluded_count, excluded:[{id, symbol, status, reason}], fetch_failed, incomplete}`, built by `python3 -m pipeline longtail` (one `/coins/{id}` call per listed coin ever in a weekly top 200, cached in `cache/coins/`; delisted coins answer 404 and are classified by their `/coins/list` platforms). Rule in STRATEGY.md axis 1. Engine option `universeFilter: "longtail"`, CLI `--filter longtail`.
+  - 2026-12-05 lt-strategy: graveyard.csv text cells starting with `= + - @ TAB CR` get a leading `'` (coin names are attacker-controlled; spreadsheet formula injection). Numeric columns unchanged. `python3 -m pipeline build --offline --end <window end>` rebuilds from cache/ with no key and no network.
   - Onchain afterlife (`onchain_last_date`, `onchain_vol14_usd`) is fetched for inactive coins and for coins on the GT fallback only (call budget), not for listed zombies with full Coingecko data.
 
 ## 1. Universe

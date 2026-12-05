@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-04T20:37:44+00:00",
+ "built_at": "2026-12-05T00:14:34+00:00",
  "window": {
   "start": "2025-01-01",
   "end": "2026-12-01"
@@ -27,17 +27,17 @@
   "min_days_usable": 30
  },
  "source_calls": {
-  "cg": 10733,
-  "gt": 10461,
+  "cg": 0,
+  "gt": 0,
   "429": 0,
   "5xx": 0,
   "net_err": 0,
-  "cached_fetches": 45
+  "cached_fetches": 15488
  },
  "incomplete": false,
  "fetch_failed": [],
  "dups": [],
- "seconds": 5092,
- "version": 1,
- "content_hash": "782c9aaa6795a60728627ce594683b0acde4fa932e185267d378c45f7cb82cff"
+ "seconds": 13,
+ "version": 2,
+ "content_hash": "3adce607938987a51d665e962e7083c09b386a2ea432a1f2f71715623f1cc1c4"
 }
