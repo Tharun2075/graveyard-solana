@@ -144,7 +144,7 @@ export function Graveyard({ featured, counts, held, total }: {
           {rows ? `${count(Math.min(shown, list.length))} of ${count(list.length)} shown` : failed ? "The full list did not load; the download below has every row." : "Loading the full list of dead coins."}
         </span>
         {rows && shown < list.length && <button type="button" class="btn-quiet" onClick={() => setShown(shown + 100)}>Show 100 more</button>}
-        <a class="btn" href="/data/graveyard.csv" download>Download graveyard.csv</a>
+        <a class="btn" href="/data/graveyard.csv" download="graveyard.csv">Download graveyard.csv</a>
       </div>
       <dl class="basis-key">
         <div><dt>Delisted, zombie rule</dt><dd>Removed from CoinGecko. Dated on the first day it fell below $1,000 traded in 14 days and 95% under its running high, for good.</dd></div>

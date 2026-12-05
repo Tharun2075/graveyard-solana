@@ -23,6 +23,11 @@ export function WalletTop({ res }: { res: ReplayView | null }) {
             ? <>Your coins: survivors only <b class="num">{usd(g.survivorsUsd)}</b>, with your dead coins <b class="num">{usd(g.allUsd)}</b> ({cutWords(g.cut)}).</>
             : <>Too few of your coins have price history to backtest.</>}
         </p>
+        {bt && bt.allReturn > bt.survivorsReturn && (
+          <p class="wc-meta" data-testid="wallet-why">
+            Higher here because both sides use the same equal-weight rule; the only difference is that your dead coins are held from the week you first got them until their death date, then sold at their last price. For this wallet that raised the result. The replay does not tilt it either way.
+          </p>
+        )}
         <p class="wc-meta">
           {count(res.tokenAccounts)} token accounts, {count(dead)} dead coin{dead === 1 ? "" : "s"}. $10,000 split equally. <a href="#wallet">See details</a>
         </p>

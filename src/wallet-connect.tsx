@@ -65,9 +65,9 @@ export function WalletConnect({ busy, onAddress, onDisconnect }: Props) {
         </div>
       ) : wallets.length === 0 ? (
         <p class="small wallet-none">
-          <button type="button" class="btn btn-quiet" disabled>No Solana wallet found</button>{" "}
-          Install <a href="https://phantom.com" target="_blank" rel="noopener noreferrer">Phantom</a>, or on a phone{" "}
-          <a href={phantomBrowseUrl(here, origin)} rel="noopener noreferrer">open this page in the Phantom app</a>. Pasting an address works without one.
+          <button type="button" class="btn btn-quiet" disabled>No Solana wallet found</button>
+          <span>Install <a href="https://phantom.com" target="_blank" rel="noopener noreferrer">Phantom</a>, or on a phone{" "}
+          <a href={phantomBrowseUrl(here, origin)} rel="noopener noreferrer">open this page in the Phantom app</a>. Pasting an address works without one.</span>
         </p>
       ) : (
         <div class="replay-row">

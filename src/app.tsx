@@ -210,7 +210,7 @@ export function App({ boot }: { boot: Boot }) {
           <p class="disclaimer">{DISCLAIMER}</p>
           <div class="downloads">
             <a class="btn" href={csvHref} download={csvName}>Download this run (weekly CSV)</a>
-            <a class="btn btn-quiet" href="/data/graveyard.csv" download>Download graveyard.csv ({count(d.deadListed)} dead coins)</a>
+            <a class="btn btn-quiet" href="/data/graveyard.csv" download="graveyard.csv">Download graveyard.csv ({count(d.deadListed)} dead coins)</a>
           </div>
 
           <div class="featured">

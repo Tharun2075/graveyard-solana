@@ -61,7 +61,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lm-plum { fill: var(--accent); }
 .lm-ink { fill: var(--ink); }
 .top nav { display: flex; gap: 18px; font-size: 0.925rem; }
-.top nav a { color: var(--ink); text-decoration: none; }
+.top nav a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .top nav a:hover { color: var(--accent); text-decoration: underline; }
 
 /* Hero */
@@ -155,15 +155,15 @@ h1 {
 .seg[disabled] { opacity: 0.45; }
 .seg[disabled] button { cursor: not-allowed; }
 .rowline { margin: 10px 0 0; }
-.linkish { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.linkish { border: 0; background: none; padding: 0; display: inline-block; min-height: 44px; line-height: 44px; margin-block: -11px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .disclaimer { margin: 16px 0 0; padding-left: 10px; border-left: 2px solid var(--highlight); color: var(--muted); font-size: 0.85rem; max-width: 70ch; }
 .disclaimer.wrap { margin-top: 0; }
 .downloads { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .btn {
-  display: inline-flex; align-items: center; min-height: 42px; padding: 8px 14px; border-radius: 6px;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 6px;
   border: 1px solid var(--accent); background: var(--accent); color: var(--surface); text-decoration: none; font-size: 0.925rem;
 }
-.btn:hover { text-decoration: underline; }
+.btn:hover { text-decoration: none; filter: brightness(0.92); }
 .btn:disabled { opacity: 0.5; cursor: progress; }
 .btn-quiet { background: transparent; color: var(--ink); border-color: var(--line); }
 .featured { margin-top: 26px; }
@@ -235,7 +235,7 @@ th.num, td.num { text-align: right; }
 .replay-form label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
 .replay-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .replay-row input {
-  flex: 1 1 280px; min-width: 0; min-height: 42px; padding: 8px 12px; border-radius: 6px;
+  flex: 1 1 280px; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 6px;
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.9rem;
 }
 .replay-out { margin-top: 18px; }
@@ -278,3 +278,7 @@ th.num, td.num { text-align: right; }
 .wallet-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .wallet-pick .btn { gap: 8px; }
 .wallet-pick img { display: block; border-radius: 4px; }
+
+.wallet-none { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.wallet-none .btn { flex: none; white-space: nowrap; }
+.wallet-none > span { flex: 1 1 240px; min-width: 0; }
