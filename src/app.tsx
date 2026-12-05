@@ -268,7 +268,7 @@ export function App({ boot }: { boot: Boot }) {
           <a href="https://www.geckoterminal.com" target="_blank" rel="noopener noreferrer">On-chain data provided by GeckoTerminal</a>
         </p>
         <p class="small">
-          Graveyard is open source under the MIT licence. Dataset v{d.version}, {fmtDate(d.window.start)} to {fmtDate(d.window.end)}.
+          Graveyard is open source under the MIT licence (<a href="https://github.com/Tharun2075/graveyard-solana" target="_blank" rel="noopener noreferrer">Source code</a>). Dataset v{d.version}, {fmtDate(d.window.start)} to {fmtDate(d.window.end)}.
           {engine.ready ? ` Engine loaded in ${(engine.readyMs / 1000).toFixed(1)} s.` : ""}
         </p>
       </footer>
