@@ -1,0 +1,28 @@
+{
+ "tokenAccounts": 321,
+ "touched": 72,
+ "untracked": 249,
+ "distinctMintsMatchedPlusUntracked": 321,
+ "deadAny": 42,
+ "deadDelisted": 20,
+ "deadZombieListed": 22,
+ "listedAll": 52,
+ "listedAlive": 30,
+ "delisted": 20,
+ "priced": 72,
+ "unpriced": 0,
+ "btCoins": 72,
+ "btSurvivorCoins": 52,
+ "btDelisted": 20,
+ "btZombies": 22,
+ "unpricedBreakdown": {
+  "delisted": 0,
+  "listed": 0
+ },
+ "survivorsReturn": 0.6527199695406962,
+ "allReturn": 0.9920938402773729,
+ "notes": [
+  "Token accounts closed by the wallet are not returned by the RPC, so coins it fully exited and closed are missing.",
+  "Equal weight, rebalanced weekly (engine strategy \"fixed\"), each coin from the first Monday after it was first seen; delisted coins are sold at their death price on their death date."
+ ]
+}
