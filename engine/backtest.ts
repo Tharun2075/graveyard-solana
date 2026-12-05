@@ -1,6 +1,6 @@
 import { dayIndex, dayToDate, weekday } from "./dates.ts";
 import type {
-  CompareResult, Dataset, DeadCoin, DeadEvent, Fault, RunOptions, RunResult, StrategyName, Trade, UniverseCoin,
+  CompareResult, Dataset, DeadCoin, DeadEvent, Fault, RunOptions, RunResult, StrategyName, Trade, TraceEvent, UniverseCoin,
 } from "./types.ts";
 
 /*
@@ -139,6 +139,11 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
   let cash = 1;
   const date = (d: number) => dayToDate(ds.start, d);
   const id = (i: number) => ds.universe[i]!.id;
+  const trace = (phase: TraceEvent["phase"], d: number, extra: Partial<TraceEvent> = {}) => {
+    if (!opts.trace) return;
+    const h = [...held].map(([i, p]) => ({ i, id: id(i), shares: p.shares, lastPrice: p.lastPrice }));
+    opts.trace({ phase, day: d, date: date(d), cash, held: h, ...extra });
+  };
 
   const closeGap = (i: number, pos: Position, toDay: number) => {
     if (pos.gapFrom < 0) return;
@@ -193,10 +198,13 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
     equity.push({ date: date(d), value });
   }
   for (const [i, pos] of held) closeGap(i, pos, endDay);
+  trace("end", endDay);
 
   function rebalance(d: number) {
     const sunday = d - 1;
     const has = (i: number, day: number) => !Number.isNaN(ds.closes[i]![day] ?? NaN);
+    trace("pre", d);
+    const noPrice: number[] = [];
     let candidates: number[];
     if (opts.strategy === "fixed") {
       candidates = fixedIdx;
@@ -219,6 +227,7 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
       const needSunday = opts.strategy !== "fixed";
       if ((needSunday && !has(i, sunday)) || !has(i, d)) {
         faults.push({ kind: "unranked", coin: id(i), date: date(needSunday && !has(i, sunday) ? sunday : d), text: `unranked ${id(i)} ${date(needSunday && !has(i, sunday) ? sunday : d)}` });
+        noPrice.push(i);
         continue;
       }
       targets.push(i);
@@ -272,6 +281,7 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
     }
     cash = V - feeTotal - K * t;
     if (Math.abs(cash) < 1e-12) cash = 0;
+    trace("post", d, { targets: [...targets], noPrice });
   }
 
   let peak = -Infinity;

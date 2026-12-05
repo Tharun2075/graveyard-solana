@@ -118,6 +118,20 @@ export interface RunOptions {
   fixed?: string[];
   startDate?: string;
   endDate?: string;
+  /** Optional read-only probe (retest/RETEST.md): called before and after each Monday rebalance and once at the end. Never changes results. */
+  trace?: (e: TraceEvent) => void;
+}
+
+export interface TraceEvent {
+  phase: "pre" | "post" | "end";
+  day: number;
+  date: string;
+  cash: number;
+  held: { i: number; id: string; shares: number; lastPrice: number }[];
+  /** post only: coins bought or kept this Monday. */
+  targets?: number[];
+  /** post only: ranked, in-universe, alive coins skipped for no Sunday or Monday close. */
+  noPrice?: number[];
 }
 
 export interface Trade {
@@ -164,7 +178,7 @@ export interface DeadCoin {
 }
 
 export interface CompareResult {
-  options: Required<Omit<RunOptions, "fixed" | "startDate" | "endDate">> & { fixed: string[] };
+  options: Required<Omit<RunOptions, "fixed" | "startDate" | "endDate" | "trace">> & { fixed: string[] };
   /** Excluded-coin count of the long-tail filter (0 for "all"). */
   filteredOut: number;
   survivors: RunResult;
