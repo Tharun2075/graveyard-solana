@@ -23,5 +23,8 @@
     "tests/engine/**/*.ts",
     "tests/ui/**/*.ts",
     "vitest.config.ts"
+  ],
+  "exclude": [
+    "tests/ui/wallet.test.ts"
   ]
 }

@@ -51,9 +51,10 @@ The core result is impossible without CoinGecko: the dead coins come from the in
 ## How Solana is used
 
 - The universe is every CoinGecko coin with a Solana token address (native SOL included), from large caps to pump.fun-era tokens. Prices for coins CoinGecko does not chart come from Solana DEX pools through GeckoTerminal on-chain data.
-- The wallet replay reads a wallet's token holdings from the public Solana RPC (`https://api.mainnet-beta.solana.com`) in the browser. It is read only: no wallet connect, no signature, no transaction. RPC methods (`replay/rpc.ts`):
+- The wallet replay reads a wallet's token holdings from the public Solana RPC (`https://api.mainnet-beta.solana.com`) in the browser. It is read only: no signature, no transaction. RPC methods (`replay/rpc.ts`):
   - `getTokenAccountsByOwner` for the Token and Token-2022 programs (empty accounts included, so coins sold long ago still count)
   - `getSignaturesForAddress` on each matched token account, to find when the wallet first held it
+- "Connect wallet (read only)" finds Solana wallets through the Wallet Standard (`@wallet-standard/app`) and calls only `standard:connect` to read the public address into the replay field, exactly as if it had been pasted; it never requests a signature or a transaction (`src/wallet.ts`).
 - Each mint address is matched to the dataset and the holdings are replayed with the same dead-coin rules. If the public RPC answers 403 or 429, a cached sample wallet is shown and labelled.
 
 ## Method

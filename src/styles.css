@@ -253,3 +253,10 @@ th.num, td.num { text-align: right; }
 .attr { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 8px; font-size: 0.95rem; }
 .attr a { color: var(--ink); }
 .foot .small { margin: 0; }
+.wallet-connect { margin-top: 14px; }
+.wallet-connect .small { margin: 8px 0 0; }
+.wallet-on { align-items: center; }
+.wallet-on .small { margin: 0; }
+.wallet-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wallet-pick .btn { gap: 8px; }
+.wallet-pick img { display: block; border-radius: 4px; }

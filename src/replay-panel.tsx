@@ -1,10 +1,12 @@
-// Wallet replay: read-only. Paste a Solana address; holdings come from the public Solana RPC in this browser,
-// prices from the dataset (and /api/token-ohlcv for mints it lacks). No wallet connect, no signature, ever.
+// Wallet replay: read-only. Paste a Solana address or connect a wallet (Wallet Standard, standard:connect only: it
+// shares the public address and nothing else); holdings come from the public Solana RPC in this browser, prices
+// from the dataset (and /api/token-ohlcv for mints it lacks). No signature, no transaction, ever.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { EngineClient } from "./client.ts";
 import type { ReplayView } from "./messages.ts";
 import { DISCLAIMER } from "./model.ts";
 import { count, date as fmtDate, pct, pp, shortAddr } from "./format.ts";
+import { WalletConnect } from "./wallet-connect.tsx";
 
 export const SAMPLE_ADDRESS = "2KnennQUxYdHL79LEBzEpJTGUUY45WF1wjNkkWRYvixJ";
 
@@ -62,9 +64,9 @@ export function ReplayPanel({ engine }: { engine: EngineClient }) {
     <section id="wallet" class="section" ref={sec}>
       <h2>Replay a wallet</h2>
       <p class="lede">
-        Paste any Solana wallet address. The page reads which coins it ever held from the public Solana RPC, right here in your
+        Paste any Solana wallet address, or connect your wallet to fill it in. The page reads which coins it ever held from the public Solana RPC, right here in your
         browser, then backtests those coins twice: once with only the ones still listed today, once with the dead ones kept.
-        Read-only: no wallet connection and nothing to sign.
+        Read-only: the page sees only the public address and never asks for a signature.
       </p>
       <form class="replay-form" onSubmit={submit}>
         <label for="addr">Solana address</label>
@@ -75,6 +77,7 @@ export function ReplayPanel({ engine }: { engine: EngineClient }) {
         </div>
         <p class="small">Leave it empty to replay the sample wallet: an active meme-coin trader, answers cached from the RPC.</p>
       </form>
+      <WalletConnect busy={busy != null} onAddress={(a) => { setAddr(a); void run(a, false); }} onDisconnect={() => setAddr("")} />
       <div class="replay-out" aria-live="polite">
         {busy && <p class="progress"><span class="spinner" aria-hidden="true" />{busy}</p>}
         {err && <p class="error"><b>Could not replay that wallet.</b> {err}</p>}
