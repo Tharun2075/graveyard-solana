@@ -34,4 +34,5 @@ describe("hero numbers = STRATEGY-RESULTS.json", () => {
   it("cutWords says more when the dead coins raise the ending balance", () => {
     expect(cutWords(moneyGap(0.6527, 0.9921).cut)).toBe("21% more");
   });
+
 });

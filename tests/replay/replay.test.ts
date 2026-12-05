@@ -182,6 +182,28 @@ describe("RPC refusal -> cached sample wallet", () => {
     await expect(rpc.getSignaturesForAddress("x", 10)).resolves.toEqual([]);
     expect([n, waits]).toEqual([3, [1000, 2000]]);
   });
+  it("a 429 with Retry-After above 8 s is not retried: the refusal is thrown at once for the cached fallback", async () => {
+    let n = 0;
+    const waits: number[] = [];
+    const rpc = new HttpRpc({
+      ratePerSec: 1000,
+      sleep: async (ms) => { if (ms >= 1000) waits.push(ms); },
+      fetch: (async () => { n++; return new Response("", { status: 429, headers: { "retry-after": "60" } }); }) as unknown as typeof fetch,
+    });
+    await expect(rpc.getSignaturesForAddress("x", 10)).rejects.toMatchObject({ status: 429 });
+    expect([n, waits]).toEqual([1, []]);
+  });
+  it("a 429 with a short Retry-After waits that long and retries", async () => {
+    let n = 0;
+    const waits: number[] = [];
+    const rpc = new HttpRpc({
+      ratePerSec: 1000,
+      sleep: async (ms) => { if (ms >= 1000) waits.push(ms); },
+      fetch: (async () => (++n === 1 ? new Response("", { status: 429, headers: { "retry-after": "3" } }) : Response.json({ jsonrpc: "2.0", id: 1, result: [] }))) as unknown as typeof fetch,
+    });
+    await expect(rpc.getSignaturesForAddress("x", 10)).resolves.toEqual([]);
+    expect([n, waits]).toEqual([2, [3000]]);
+  });
   it("a live answer is flagged live with no cachedOn", async () => {
     const r = await replayWallet(WALLET, ds, { rpc: fakeRpc(), signatures: false, fallback: cached });
     expect([r.live, r.cachedOn, r.fallbackReason]).toEqual([true, null, null]);

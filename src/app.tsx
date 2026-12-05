@@ -6,7 +6,8 @@ import { Logo } from "./logo.tsx";
 import { Method } from "./method.tsx";
 import { ReplayPanel } from "./replay-panel.tsx";
 import { WalletTop } from "./wallet-card.tsx";
-import { cutWords, DEFAULT_OPTS, DISCLAIMER, equityCsv, maxCutRow, moneyGap, preDeclared, viewKey } from "./model.ts";
+import { HeroMoney } from "./hero-money.tsx";
+import { DEFAULT_OPTS, DISCLAIMER, equityCsv, maxCutRow, moneyGap, preDeclared, viewKey } from "./model.ts";
 import type { GridRow, ViewOpts, ViewResult } from "./model.ts";
 import type { Boot, ReplayView } from "./messages.ts";
 import { count, date as fmtDate, pct, pp, usd } from "./format.ts";
@@ -116,7 +117,6 @@ export function App({ boot }: { boot: Boot }) {
   };
   const g = (n: number) => boot.grid.find((r) => r.row === n);
   const callouts = [1, 33, 39, 46].map(g).filter((r): r is GridRow => !!r);
-  const gap = moneyGap(s.pit.ret, s.full.ret);
   const maxRow = useMemo(() => maxCutRow(boot.grid), [boot]);
   const nDeclared = useMemo(() => preDeclared(boot.grid).length, [boot]);
 
@@ -135,24 +135,25 @@ export function App({ boot }: { boot: Boot }) {
       <main>
         <WalletTop res={mine} />
         <section id="result" class="hero" aria-labelledby="headline">
-          <p class="kicker">A Solana backtest that puts back the {count(d.counts.inactive_with_data)} delisted coins CoinGecko still has prices for</p>
-          <h1 id="headline">
-            $10,000 → <span class="num">{usd(gap.survivorsUsd)}</span> testing only coins still listed; → <span class="num">{usd(gap.allUsd)}</span> with
-            the dead ones kept: <span class="hl-cut">{cutWords(gap.cut)} money</span>.
-          </h1>
-          <p class="standfirst">
-            Buying {describe(view.opts)} every Monday from {fmtDate(view.dates[0] ?? null)} to {fmtDate(view.dates[view.dates.length - 1] ?? null)}.
-            {view.key === viewKey(DEFAULT_OPTS) ? " This is the pre-declared default, fixed before any result." : ""} Start from today's list of winners
-            and the same test says {usd(s.today.endUsd)} <span class="tag">added after results</span>.
-          </p>
-          {maxRow && (
-            <p class="maxcut" data-testid="maxcut">
-              Across the {nDeclared} pre-declared rows, dead coins cut the ending balance by up to{" "}
-              <b class="num">{Math.round(-moneyGap(maxRow.survivors, maxRow.all).cut * 100)}%</b> (row {maxRow.row}).{" "}
-              <button type="button" class="linkish" onClick={() => show(maxRow)}>Load row {maxRow.row}</button>{" "}
-              <span class="tag">added after results</span>
-            </p>
-          )}
+          <div class="hero-top">
+            <div class="hero-lead">
+              <p class="kicker">A Solana backtest that puts back the {count(d.counts.inactive_with_data)} delisted coins CoinGecko still has prices for</p>
+              <HeroMoney survivors={s.pit.ret} all={s.full.ret} />
+              <p class="standfirst">
+                Buying {describe(view.opts)} every Monday from {fmtDate(view.dates[0] ?? null)} to {fmtDate(view.dates[view.dates.length - 1] ?? null)}.
+                {view.key === viewKey(DEFAULT_OPTS) ? " This is the pre-declared default, fixed before any result." : ""} Start from today's list of winners
+                and the same test says {usd(s.today.endUsd)} <span class="tag">added after results</span>.
+              </p>
+            </div>
+            {maxRow && (
+              <p class="maxcut" data-testid="maxcut">
+                Across the {nDeclared} pre-declared rows, dead coins cut the ending balance by up to{" "}
+                <b class="num">{Math.round(-moneyGap(maxRow.survivors, maxRow.all).cut * 100)}%</b> (row {maxRow.row}).{" "}
+                <button type="button" class="linkish" onClick={() => show(maxRow)}>Load row {maxRow.row}</button>{" "}
+                <span class="tag">added after results</span>
+              </p>
+            )}
+          </div>
 
           <div class="hero-grid">
             <Chart view={view} busy={pending} />

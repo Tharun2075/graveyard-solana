@@ -76,7 +76,14 @@ h1 {
 }
 .hl-cut { color: var(--accent); white-space: nowrap; }
 .standfirst { max-width: 62ch; margin: 14px 0 12px; font-size: 1.075rem; }
-.maxcut { max-width: 62ch; margin: 0 0 22px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--tint); }
+.hl-label { margin: 10px 0 0; color: var(--muted); font-size: 0.95rem; }
+.hl-label b { color: var(--ink); font-weight: 600; }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 22px; }
+@media (min-width: 1100px) {
+  .hero-top { grid-template-columns: minmax(0, 1fr) 340px; gap: 0 48px; align-items: end; }
+  .hero-top .standfirst { margin-bottom: 0; }
+}
+.maxcut { max-width: 62ch; margin: 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--tint); }
 
 /* Your wallet: card at the top after a replay, slim bar before */
 .wallet-top { margin-top: 16px; }

@@ -74,7 +74,7 @@ export interface HttpRpcOptions {
   fetch?: typeof fetch;
   /** Injected clock for tests. */
   sleep?: (ms: number) => Promise<void>;
-  /** Retries after HTTP 429 (backoff 1 s, 2 s, 4 s or Retry-After, max 8 s). Default 3. */
+  /** Retries after HTTP 429 (backoff 1 s, 2 s, 4 s or Retry-After up to 8 s; a longer Retry-After throws at once). Default 3. */
   retries?: number;
 }
 
@@ -103,12 +103,14 @@ export class HttpRpc implements WalletRpc {
     const body0 = JSON.stringify({ jsonrpc: "2.0", id: ++this.id, method, params });
     let res: Response;
     // A 429 mid-replay used to drop the remaining signature lookups, so those coins entered at their first price day and a
-    // live replay disagreed with the cached one for the same wallet. Retry 429 a few times, honouring Retry-After (capped).
+    // live replay disagreed with the cached one for the same wallet. Retry 429 a few times, honouring a short Retry-After.
     for (let attempt = 0; ; attempt++) {
       res = await this.doFetch(this.endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: body0 });
       if (res.status !== 429 || attempt >= this.retries) break;
       const after = Number(res.headers?.get?.("retry-after"));
-      await this.sleep(Math.min(8000, Number.isFinite(after) && after > 0 ? after * 1000 : 1000 * 2 ** attempt));
+      // A long Retry-After (the relay sends 60 s) means every retry would land inside the limiter window: fall back at once.
+      if (Number.isFinite(after) && after > 8) break;
+      await this.sleep(Number.isFinite(after) && after > 0 ? after * 1000 : 1000 * 2 ** attempt);
     }
     if (!res.ok) throw new RpcHttpError(res.status, method);
     const body = (await res.json()) as { result?: T; error?: { code?: number; message?: string } };
