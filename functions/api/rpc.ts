@@ -83,8 +83,11 @@ export async function handleRpc(request: Request, env: Env, deps: Deps): Promise
   }
   if (out && typeof out === "object" && out.error) {
     const code = typeof out.error.code === "number" ? out.error.code : -32603;
-    const msg = typeof out.error.message === "string" ? out.error.message.slice(0, 200) : "error";
-    return json(200, { jsonrpc: "2.0", id: req.id ?? null, error: { code, message: msg.split(upstreamUrl).join("[rpc]") } });
+    let msg = typeof out.error.message === "string" ? out.error.message : "error";
+    // scrub the upstream URL and any key-like query value before cutting, so a cut can never leave part of a key
+    msg = msg.split(upstreamUrl).join("[rpc]");
+    for (const v of secretParts(upstreamUrl)) msg = msg.split(v).join("[key]");
+    return json(200, { jsonrpc: "2.0", id: req.id ?? null, error: { code, message: msg.slice(0, 200) } });
   }
   return json(200, { jsonrpc: "2.0", id: req.id ?? null, result: out?.result ?? null }, { "cache-control": "no-store" });
 }
@@ -96,3 +99,13 @@ interface PagesContext {
 
 export const onRequest = (context: PagesContext): Promise<Response> =>
   handleRpc(context.request, context.env, { fetch: (input, init) => fetch(input, init) });
+
+function secretParts(url: string): string[] {
+  try {
+    const u = new URL(url);
+    const parts = [...u.searchParams.values(), ...u.pathname.split("/"), u.password];
+    return parts.filter((v) => v.length >= 8);
+  } catch {
+    return [];
+  }
+}

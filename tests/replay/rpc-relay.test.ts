@@ -139,6 +139,17 @@ describe("/api/rpc relay", () => {
     expect(statuses).toEqual([503, 503, 502, 502, 200, 502]);
   });
 
+  it("never leaks part of the key: URL straddling the 200-char cut, key quoted without the URL", async () => {
+    const messages = [`${"x".repeat(170)} ${UPSTREAM}`, `bad api-key SECRETKEY-not-real-0123456789 given`];
+    for (const message of messages) {
+      const up = () => Response.json({ jsonrpc: "2.0", id: 7, error: { code: -32000, message } });
+      const res = await handleRpc(post(call("getTokenAccountsByOwner")), env, deps(up).d);
+      const text = await noLeak(res);
+      expect(text).not.toContain("SECRETKEY-not");
+      expect(text).not.toContain("0123456789");
+    }
+  });
+
   it("HttpRpc maps the relay's 503 to RpcHttpError so the cached fallback runs", async () => {
     const rpc = new HttpRpc({
       ratePerSec: 1000,
