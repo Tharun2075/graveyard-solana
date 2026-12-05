@@ -80,7 +80,7 @@ h1 {
 .hl-label b { color: var(--ink); font-weight: 600; }
 .hero-top { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 22px; }
 @media (min-width: 1100px) {
-  .hero-top { grid-template-columns: minmax(0, 1fr) 340px; gap: 0 48px; align-items: end; }
+  .hero-top { grid-template-columns: minmax(0, 1fr) 320px; gap: 0 36px; align-items: center; }
   .hero-top .standfirst { margin-bottom: 0; }
 }
 .maxcut { max-width: 62ch; margin: 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--tint); }
