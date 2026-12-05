@@ -1,5 +1,5 @@
 # PROBE: can Graveyard get dead-coin prices? (lt-probe, 2026-12-04)
-All calls made today 15:50-17:30 UTC+1, keyless (no Pro key yet). Raw replies in `probe/samples/` (trimmed), doc pages in `probe/samples/docs/`, run output in `probe/out/results-keyless.json`.
+All calls made today 15:50-17:30 UTC+1, keyless (no Pro key yet). Raw replies in `probe/samples/` (trimmed), doc pages read at https://docs.coingecko.com, run output in `probe/out/results-keyless.json`.
 
 ## 1. Coingecko endpoints that matter (docs read 2026-12-04, docs.coingecko.com/llms.txt + .md pages)
 | need | endpoint + params | plan | probe result |
