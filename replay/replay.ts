@@ -146,6 +146,16 @@ export function sampleWalletLoader(url = "/sample-wallet/wallet.json", doFetch: 
   };
 }
 
+/** The price answers stored in a cached wallet, keyed like the proxy's cache (before rounded down to the UTC day). */
+export function cachedOhlcv(cached: CachedWallet): OhlcvFetcher | undefined {
+  if (!cached.ohlcv) return undefined;
+  return async (mint, beforeTs) => {
+    const day = beforeTs === undefined ? "" : String(Math.floor(beforeTs) - (Math.floor(beforeTs) % 86_400));
+    const pairs = cached.ohlcv?.[mint]?.[day];
+    return pairs ? pairs.map(([ts, close]) => [ts, close, close, close, close, 0]) : null;
+  };
+}
+
 /** Same-origin Pages Function /api/token-ohlcv as an OhlcvFetcher. */
 export function proxyOhlcv(base = "", doFetch: typeof fetch = fetch): OhlcvFetcher {
   return async (mint, beforeTs) => {

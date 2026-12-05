@@ -74,6 +74,8 @@ export interface HttpRpcOptions {
   fetch?: typeof fetch;
   /** Injected clock for tests. */
   sleep?: (ms: number) => Promise<void>;
+  /** Retries after HTTP 429 (backoff 1 s, 2 s, 4 s or Retry-After, max 8 s). Default 3. */
+  retries?: number;
 }
 
 export class HttpRpc implements WalletRpc {
@@ -81,6 +83,7 @@ export class HttpRpc implements WalletRpc {
   private readonly gapMs: number;
   private readonly doFetch: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
+  private readonly retries: number;
   private next = 0;
   private id = 0;
 
@@ -89,6 +92,7 @@ export class HttpRpc implements WalletRpc {
     this.gapMs = 1000 / (opts.ratePerSec ?? 4);
     this.doFetch = opts.fetch ?? ((...a) => fetch(...a));
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.retries = opts.retries ?? 3;
   }
 
   private async call<T>(method: string, params: unknown[]): Promise<T> {
@@ -96,11 +100,16 @@ export class HttpRpc implements WalletRpc {
     const wait = Math.max(0, this.next - now);
     this.next = Math.max(now, this.next) + this.gapMs;
     if (wait > 0) await this.sleep(wait);
-    const res = await this.doFetch(this.endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: ++this.id, method, params }),
-    });
+    const body0 = JSON.stringify({ jsonrpc: "2.0", id: ++this.id, method, params });
+    let res: Response;
+    // A 429 mid-replay used to drop the remaining signature lookups, so those coins entered at their first price day and a
+    // live replay disagreed with the cached one for the same wallet. Retry 429 a few times, honouring Retry-After (capped).
+    for (let attempt = 0; ; attempt++) {
+      res = await this.doFetch(this.endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: body0 });
+      if (res.status !== 429 || attempt >= this.retries) break;
+      const after = Number(res.headers?.get?.("retry-after"));
+      await this.sleep(Math.min(8000, Number.isFinite(after) && after > 0 ? after * 1000 : 1000 * 2 ** attempt));
+    }
     if (!res.ok) throw new RpcHttpError(res.status, method);
     const body = (await res.json()) as { result?: T; error?: { code?: number; message?: string } };
     if (body.error) throw new RpcError(body.error.code, method, body.error.message ?? "error");
@@ -132,6 +141,9 @@ export interface CachedWallet {
   /** Token account -> getSignaturesForAddress answer (trimmed fields). */
   signatures: Record<string, RpcSignature[]>;
   signatureLimit: number;
+  /** Mint -> before (unix s, UTC day) -> [timestamp, close] pairs: the /api/token-ohlcv answers the live replay of this
+   *  wallet would get, so the cached and live replays price the same coins (replay/fetch-sample-prices.ts). */
+  ohlcv?: Record<string, Record<string, [number, number][]>>;
 }
 
 /** Serves a CachedWallet through the WalletRpc surface, so live and cached replays share one code path. */

@@ -61,6 +61,7 @@ The core result is impossible without CoinGecko: the dead coins come from the in
   - `getSignaturesForAddress` on each matched token account, to find when the wallet first held it
 - "Connect wallet (read only)" finds Solana wallets through the Wallet Standard (`@wallet-standard/app`) and calls only `standard:connect` to read the public address into the replay field, exactly as if it had been pasted; it never requests a signature or a transaction (`src/wallet.ts`).
 - Each mint address is matched to the dataset and the holdings are replayed with the same dead-coin rules. If the relay or its RPC answers 403, 429, 502 or 503 (503 also means `SOLANA_RPC_URL` is not set), a cached sample wallet is shown and labelled "not live data".
+- Cached and live agree: the cached sample once differed from a live replay of the same wallet (-65% vs +99%) because it skipped the live path's price lookups for 12 coins outside the dataset, and live lookups that hit HTTP 429 silently lost first-seen dates; the sample now stores those price answers and the RPC client retries 429 with backoff (`replay/fetch-sample-prices.ts`, tested in `tests/replay/replay.test.ts`).
 
 ## Method
 

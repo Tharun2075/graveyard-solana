@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { loadDataset, runCompare } from "../../engine/index.ts";
 import {
   CachedRpc, HttpRpc, InvalidAddressError, RpcHttpError, TOKEN_2022_PROGRAM, TOKEN_PROGRAM,
-  decodeBase58, isSolanaAddress, replayWallet,
+  cachedOhlcv, decodeBase58, isSolanaAddress, replayWallet,
 } from "../../replay/index.ts";
 import type { CachedWallet, RpcSignature, RpcTokenAccount, WalletRpc } from "../../replay/index.ts";
 import { readFixture } from "../engine/helpers.ts";
@@ -151,10 +151,11 @@ describe("RPC refusal -> cached sample wallet", () => {
       const rpc = new HttpRpc({
         endpoint: "https://rpc.test",
         ratePerSec: 1000,
+        sleep: async () => {},
         fetch: (async (url: string) => { calls.push(url); return new Response("Access forbidden", { status }); }) as unknown as typeof fetch,
       });
       const r = await replayWallet(WALLET, ds, { rpc, fallback: async () => cached, costBps: 0 });
-      expect(calls).toHaveLength(1);
+      expect(calls).toHaveLength(status === 429 ? 4 : 1); // 429 is retried 3 times before falling back
       expect(r.live).toBe(false);
       expect(r.cachedOn).toBe("2026-12-04T19:30:00.000Z");
       expect(r.fetchedAt).toBe(r.cachedOn);
@@ -167,8 +168,19 @@ describe("RPC refusal -> cached sample wallet", () => {
     });
   }
   it("without a fallback the refusal is thrown, never hidden", async () => {
-    const rpc = new HttpRpc({ ratePerSec: 1000, fetch: (async () => new Response("", { status: 429 })) as unknown as typeof fetch });
+    const rpc = new HttpRpc({ ratePerSec: 1000, sleep: async () => {}, fetch: (async () => new Response("", { status: 429 })) as unknown as typeof fetch });
     await expect(replayWallet(WALLET, ds, { rpc })).rejects.toBeInstanceOf(RpcHttpError);
+  });
+  it("a passing 429 is retried with backoff, so signature lookups are not cut short", async () => {
+    const waits: number[] = [];
+    let n = 0;
+    const rpc = new HttpRpc({
+      ratePerSec: 1000,
+      sleep: async (ms) => { if (ms >= 1000) waits.push(ms); },
+      fetch: (async () => (++n <= 2 ? new Response("", { status: 429 }) : Response.json({ jsonrpc: "2.0", id: 1, result: [] }))) as unknown as typeof fetch,
+    });
+    await expect(rpc.getSignaturesForAddress("x", 10)).resolves.toEqual([]);
+    expect([n, waits]).toEqual([3, [1000, 2000]]);
   });
   it("a live answer is flagged live with no cachedOn", async () => {
     const r = await replayWallet(WALLET, ds, { rpc: fakeRpc(), signatures: false, fallback: cached });
@@ -186,11 +198,25 @@ describe("committed sample wallet", () => {
     expect(r.byProgram["token-2022"]).toBe(sample.tokenAccounts[TOKEN_2022_PROGRAM]!.length);
     expect(r.tokenAccounts).toBeGreaterThan(50);
   });
+  it("stores every price answer the live replay would ask for, so cached and live price the same coins", async () => {
+    const pub = (p: string) => JSON.parse(readFileSync(join(ROOT, "public", p), "utf8"));
+    const real = loadDataset({ version: pub("data/version.json"), universe: pub("data/universe.json"), ranks: pub("data/ranks.json"), prices: pub("data/prices.json"), longtail: pub("data/longtail.json") });
+    const fromCache = cachedOhlcv(sample)!;
+    const asked: string[] = [];
+    const misses: string[] = [];
+    const r = await replayWallet(sample.address, real, {
+      rpc: new CachedRpc(sample),
+      ohlcv: async (mint, before) => { asked.push(mint); const c = await fromCache(mint, before); if (!c) misses.push(mint); return c; },
+    });
+    expect(asked.length).toBeGreaterThan(0);
+    expect(misses).toEqual([]);
+    expect(r.touched.filter((t) => t.pricedBy === "dataset+ohlcv").length).toBe(Object.keys(sample.ohlcv!).length);
+  });
 });
 
 describe("read-only: no signing anywhere", () => {
   it("replay/ and functions/ contain no signMessage / signTransaction", () => {
-    const files = ["replay/index.ts", "replay/replay.ts", "replay/rpc.ts", "replay/base58.ts", "replay/fetch-sample.ts", "functions/api/token-ohlcv.ts"];
+    const files = ["replay/index.ts", "replay/replay.ts", "replay/rpc.ts", "replay/base58.ts", "replay/fetch-sample.ts", "replay/fetch-sample-prices.ts", "functions/api/token-ohlcv.ts"];
     for (const f of files) expect(readFileSync(join(ROOT, f), "utf8"), f).not.toMatch(/sign(Message|Transaction|AllTransactions|AndSendTransaction)/);
   });
 });
