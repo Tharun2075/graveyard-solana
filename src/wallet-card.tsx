@@ -25,7 +25,7 @@ export function WalletTop({ res }: { res: ReplayView | null }) {
         </p>
         {bt && bt.allReturn > bt.survivorsReturn && (
           <p class="wc-meta" data-testid="wallet-why">
-            Higher here because both sides use the same equal-weight rule; the only difference is that your dead coins are held from the week you first got them until their death date, then sold at their last price. For this wallet that raised the result. The replay does not tilt it either way.
+            Higher here because each dead coin is sold at its last price on its death date (kind to dead coins), and that cash goes back into your other coins.
           </p>
         )}
         <p class="wc-meta">

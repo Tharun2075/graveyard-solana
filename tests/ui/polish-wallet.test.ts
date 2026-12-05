@@ -15,7 +15,8 @@ describe("polish", () => {
   it("wallet card gives the reason only when dead coins beat survivors", () => {
     const up = document.createElement("div");
     render(h(WalletTop, { res: view(0.65, 0.99) }), up);
-    expect(up.querySelector('[data-testid="wallet-why"]')!.textContent).toContain("sold at their last price");
+    expect(up.querySelector('[data-testid="wallet-why"]')!.textContent).toContain("sold at its last price on its death date (kind to dead coins)");
+    expect(up.querySelector('[data-testid="wallet-why"]')!.textContent).not.toContain("does not tilt");
     const down = document.createElement("div");
     render(h(WalletTop, { res: view(0.99, 0.65) }), down);
     expect(down.querySelector('[data-testid="wallet-why"]')).toBeNull();
