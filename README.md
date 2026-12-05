@@ -14,7 +14,7 @@ The default view (row 21: Solana-native long-tail coins, top 20 by volume, bough
 | Point-in-time survivors (dead coins left out) | $56 | -99.44% |
 | Today's list (added after results: only coins in the last top-200 volume list) | $245 | -97.55% |
 
-![Graveyard at 1440 px, light theme](docs/screenshots/graveyard-1440-light-fold.png)
+![Graveyard hero at 1440 px: $10,000 ends at $56 testing only coins still listed, $49 with the dead ones kept](docs/screenshots/hero-1440.png)
 
 ## Quick start
 
@@ -62,6 +62,9 @@ The core result is impossible without CoinGecko: the dead coins come from the in
 - "Connect wallet (read only)" finds Solana wallets through the Wallet Standard (`@wallet-standard/app`) and calls only `standard:connect` to read the public address into the replay field, exactly as if it had been pasted; it never requests a signature or a transaction (`src/wallet.ts`).
 - Each mint address is matched to the dataset and the holdings are replayed with the same dead-coin rules. If the relay or its RPC answers 403, 429, 502 or 503 (503 also means `SOLANA_RPC_URL` is not set), a cached sample wallet is shown and labelled "not live data".
 - Cached and live agree: the cached sample once differed from a live replay of the same wallet (-65% vs +99%) because it skipped the live path's price lookups for 12 coins outside the dataset, and live lookups that hit HTTP 429 silently lost first-seen dates; the sample now stores those price answers and the RPC client retries 429 with backoff (`replay/fetch-sample-prices.ts`, tested in `tests/replay/replay.test.ts`).
+- After a replay you start (connect, paste, or the empty box for the sample), a "Your wallet" card at the top of the page gives your own two end values; before that a slim bar links to Connect. The automatic sample replay further down never fills it.
+
+![Your wallet card after replaying the cached sample](docs/screenshots/wallet-card-1440.png)
 
 ## Method
 
