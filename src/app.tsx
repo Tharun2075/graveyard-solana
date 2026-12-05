@@ -5,9 +5,10 @@ import { Graveyard } from "./graveyard.tsx";
 import { Logo } from "./logo.tsx";
 import { Method } from "./method.tsx";
 import { ReplayPanel } from "./replay-panel.tsx";
-import { DEFAULT_OPTS, DISCLAIMER, equityCsv, viewKey } from "./model.ts";
+import { WalletTop } from "./wallet-card.tsx";
+import { cutWords, DEFAULT_OPTS, DISCLAIMER, equityCsv, maxCutRow, moneyGap, preDeclared, viewKey } from "./model.ts";
 import type { GridRow, ViewOpts, ViewResult } from "./model.ts";
-import type { Boot } from "./messages.ts";
+import type { Boot, ReplayView } from "./messages.ts";
 import { count, date as fmtDate, pct, pp, usd } from "./format.ts";
 
 const UNIVERSES: [ViewOpts["universeFilter"], string][] = [["longtail", "Long tail"], ["all", "All Solana coins"]];
@@ -66,6 +67,7 @@ export function App({ boot }: { boot: Boot }) {
   const [pending, setPending] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [, tick] = useState(0);
+  const [mine, setMine] = useState<ReplayView | null>(null);
   const latest = useRef(viewKey(DEFAULT_OPTS));
   const d = boot.data;
 
@@ -114,6 +116,9 @@ export function App({ boot }: { boot: Boot }) {
   };
   const g = (n: number) => boot.grid.find((r) => r.row === n);
   const callouts = [1, 33, 39, 46].map(g).filter((r): r is GridRow => !!r);
+  const gap = moneyGap(s.pit.ret, s.full.ret);
+  const maxRow = useMemo(() => maxCutRow(boot.grid), [boot]);
+  const nDeclared = useMemo(() => preDeclared(boot.grid).length, [boot]);
 
   return (
     <>
@@ -128,13 +133,26 @@ export function App({ boot }: { boot: Boot }) {
       </header>
 
       <main>
+        <WalletTop res={mine} />
         <section id="result" class="hero" aria-labelledby="headline">
           <p class="kicker">A Solana backtest that puts back the {count(d.counts.inactive_with_data)} delisted coins CoinGecko still has prices for</p>
-          <h1 id="headline">$10,000 became {usd(s.full.endUsd)}.</h1>
+          <h1 id="headline">
+            $10,000 → <span class="num">{usd(gap.survivorsUsd)}</span> testing only coins still listed; → <span class="num">{usd(gap.allUsd)}</span> with
+            the dead ones kept: <span class="hl-cut">{cutWords(gap.cut)} money</span>.
+          </h1>
           <p class="standfirst">
-            Buying {describe(view.opts)} every Monday from {fmtDate(view.dates[0] ?? null)} to {fmtDate(view.dates[view.dates.length - 1] ?? null)}, dead coins
-            included. Leave the dead coins out and the same test says {usd(s.pit.endUsd)}. Start from today's list of winners and it says {usd(s.today.endUsd)}.
+            Buying {describe(view.opts)} every Monday from {fmtDate(view.dates[0] ?? null)} to {fmtDate(view.dates[view.dates.length - 1] ?? null)}.
+            {view.key === viewKey(DEFAULT_OPTS) ? " This is the pre-declared default, fixed before any result." : ""} Start from today's list of winners
+            and the same test says {usd(s.today.endUsd)} <span class="tag">added after results</span>.
           </p>
+          {maxRow && (
+            <p class="maxcut" data-testid="maxcut">
+              Across the {nDeclared} pre-declared rows, dead coins cut the ending balance by up to{" "}
+              <b class="num">{Math.round(-moneyGap(maxRow.survivors, maxRow.all).cut * 100)}%</b> (row {maxRow.row}).{" "}
+              <button type="button" class="linkish" onClick={() => show(maxRow)}>Load row {maxRow.row}</button>{" "}
+              <span class="tag">added after results</span>
+            </p>
+          )}
 
           <div class="hero-grid">
             <Chart view={view} busy={pending} />
@@ -257,7 +275,7 @@ export function App({ boot }: { boot: Boot }) {
           counts={{ delisted: d.counts.dead_delisted, statusOnly: d.counts.death_basis.status_only, zombies: d.counts.dead_zombie_listed, noData: d.delistedNoData }}
           held={view.deadEvents} />
 
-        <ReplayPanel engine={engine} />
+        <ReplayPanel engine={engine} onResult={setMine} />
 
         <Method d={d} />
       </main>

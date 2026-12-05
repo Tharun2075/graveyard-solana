@@ -125,3 +125,33 @@ export function equityCsv(v: Pick<ViewResult, "dates" | "lines" | "opts" | "data
 export function roundSeries(xs: number[]): number[] {
   return xs.map((x) => Number(x.toPrecision(8)));
 }
+
+/** The headline money gap: what $10,000 ends at survivors-only vs with the dead coins kept, and the end-value ratio
+ *  (1 + all) / (1 + survivors) - 1 (negative = the dead coins leave less money). */
+export interface MoneyGap { survivorsUsd: number; allUsd: number; cut: number }
+
+export function moneyGap(survivors: number, all: number): MoneyGap {
+  const survivorsUsd = (1 + survivors) * START_USD;
+  const allUsd = (1 + all) * START_USD;
+  return { survivorsUsd, allUsd, cut: survivorsUsd > 0 ? allUsd / survivorsUsd - 1 : NaN };
+}
+
+/** "12% less" / "8% more" for an end-value ratio. */
+export function cutWords(cut: number): string {
+  if (!Number.isFinite(cut)) return "n/a";
+  return cut <= 0 ? `${Math.round(-cut * 100)}% less` : `${Math.round(cut * 100)}% more`;
+}
+
+/** Pre-declared rows only (rows declared before any result: not added, survivor set "listed"). */
+export function preDeclared(grid: GridRow[]): GridRow[] {
+  return grid.filter((r) => !r.added && !r.survivorSet);
+}
+
+/** The pre-declared row where the dead coins cut the ending balance the most (most negative end-value ratio). */
+export function maxCutRow(grid: GridRow[]): GridRow | null {
+  let best: GridRow | null = null;
+  for (const r of preDeclared(grid)) {
+    if (!best || moneyGap(r.survivors, r.all).cut < moneyGap(best.survivors, best.all).cut) best = r;
+  }
+  return best;
+}

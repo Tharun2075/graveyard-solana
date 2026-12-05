@@ -25,6 +25,7 @@
     "vitest.config.ts"
   ],
   "exclude": [
-    "tests/ui/wallet.test.ts"
+    "tests/ui/wallet.test.ts",
+    "tests/ui/headline.test.ts"
   ]
 }

@@ -17,7 +17,8 @@ const STAGES: Record<string, string> = {
   backtest: "Running the backtest",
 };
 
-export function ReplayPanel({ engine }: { engine: EngineClient }) {
+/** onResult fires when a replay the visitor asked for finishes (connect, paste, or the replay button); not for the automatic sample. */
+export function ReplayPanel({ engine, onResult }: { engine: EngineClient; onResult?: (r: ReplayView) => void }) {
   const [addr, setAddr] = useState("");
   const [res, setRes] = useState<ReplayView | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -25,13 +26,14 @@ export function ReplayPanel({ engine }: { engine: EngineClient }) {
   const sec = useRef<HTMLElement>(null);
   const started = useRef(false);
 
-  const run = async (address: string, sample: boolean) => {
+  const run = async (address: string, sample: boolean, auto = false) => {
     setErr(null);
     setBusy(sample ? "Loading the sample wallet" : "Asking the Solana RPC");
     try {
       const r = await engine.replay(address, sample, (stage, done, total) =>
         setBusy(`${STAGES[stage] ?? stage}${total > 1 ? ` (${done} of ${total})` : ""}`));
       setRes(r);
+      if (!auto) onResult?.(r);
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -44,7 +46,7 @@ export function ReplayPanel({ engine }: { engine: EngineClient }) {
     const el = sec.current;
     if (!el || typeof IntersectionObserver !== "function") return;
     const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting) && !started.current) { started.current = true; io.disconnect(); void run(SAMPLE_ADDRESS, true); }
+      if (es.some((e) => e.isIntersecting) && !started.current) { started.current = true; io.disconnect(); void run(SAMPLE_ADDRESS, true, true); }
     }, { rootMargin: "400px 0px" });
     io.observe(el);
     return () => io.disconnect();

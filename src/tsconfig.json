@@ -6,6 +6,6 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },
-  "include": ["./**/*.ts", "./**/*.tsx", "../tests/ui/wallet.test.ts"],
+  "include": ["./**/*.ts", "./**/*.tsx", "../tests/ui/wallet.test.ts", "../tests/ui/headline.test.ts"],
   "exclude": []
 }
