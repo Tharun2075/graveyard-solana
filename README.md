@@ -20,7 +20,7 @@ Demo: (link added at submission)
 
 **Can you trust these numbers?** ([full retest](retest/RESULTS.md), machine-readable in [`retest/results.json`](retest/results.json))
 
-- All three ending values reproduce exactly before rounding ($2,838.43, $115.69, $63.29); 95/95 tests pass (`npm test`).
+- All three ending values reproduce exactly before rounding ($2,838.43, $115.69, $63.29); 99/99 tests pass (`npm test`).
 - A->B: holdings differ in 99/100 weeks, largest week 7.61% of the gap. B->C: 74/100 weeks, largest week 8.05%.
 - 80 distinct later-delisted coins held over 200 coin-weeks (added after results); only one was still held on its inferred death day.
 - Death-sale recovery 100% -> 0% of inferred death price: C $63.29 -> $62.31 in this run.

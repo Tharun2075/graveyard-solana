@@ -4,7 +4,7 @@ import type { Trust } from "./messages.ts";
 import { count } from "./format.ts";
 
 /** `npm test` result on the commit that ships this page (update with the test count when tests are added). */
-export const TESTS_PASSED = 95;
+export const TESTS_PASSED = 99;
 export const RETEST_URL = "https://github.com/Tharun2075/graveyard-solana/blob/main/retest/RESULTS.md";
 
 const cents = (x: number) => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
