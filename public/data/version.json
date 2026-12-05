@@ -1,0 +1,43 @@
+{
+ "built_at": "2026-12-04T20:37:44+00:00",
+ "window": {
+  "start": "2025-01-01",
+  "end": "2026-12-01"
+ },
+ "counts": {
+  "coins": 10763,
+  "active": 7020,
+  "inactive": 3743,
+  "active_with_data": 6285,
+  "inactive_with_data": 3511,
+  "inactive_usable": 3229,
+  "dead_delisted": 3511,
+  "dead_zombie_listed": 3049,
+  "death_basis": {
+   "zombie": 4923,
+   "last_point": 1300,
+   "status_only": 337,
+   "no_data": 232
+  },
+  "source_gt": 588,
+  "ranked_coins": 1401,
+  "sundays": 100,
+  "fetch_failed_coins": 0,
+  "dup_points_removed": 0,
+  "min_days_usable": 30
+ },
+ "source_calls": {
+  "cg": 10733,
+  "gt": 10461,
+  "429": 0,
+  "5xx": 0,
+  "net_err": 0,
+  "cached_fetches": 45
+ },
+ "incomplete": false,
+ "fetch_failed": [],
+ "dups": [],
+ "seconds": 5092,
+ "version": 1,
+ "content_hash": "782c9aaa6795a60728627ce594683b0acde4fa932e185267d378c45f7cb82cff"
+}

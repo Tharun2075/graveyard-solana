@@ -1,6 +1,17 @@
 # DATA-PLAN: Graveyard
 Status: plan from the data probe, 2026-12-04. Numbers marked (probe) were measured today, keyless and with the Analyst key (T1 PASS: 164 of 200 inactive Solana coins usable, probe/PROBE.md section 4).
 
+## Changes
+- 2026-12-04 lt-pipeline (agreed with lt-engine): exact shapes in `public/data/`.
+  - `version.json`: `{version, built_at, window:{start,end}, counts, source_calls, incomplete, fetch_failed:[{id, reason}], dups:[{id, date, removed}], content_hash, seconds}`. `reason` is `HTTP 429 x6` (Coingecko) or `onchain: HTTP 429 x6` (GeckoTerminal); `incomplete` is true when the list is not empty.
+  - `universe.json`: array, position == `i`; section 6 fields plus `death_basis` (`zombie` | `last_point` | `status_only` | `no_data`), `onchain_vol14_usd`, `days` (daily points in the window) and `data` (`ok` | `none` | `fetch_failed`). Inactive coins with no prices at all stay in with `death_basis: no_data`, `death_date: null` (never dropped). `last_point` = inactive series stops > 14 days before the window end; `status_only` = inactive, no zombie date, series runs into the last 14 days.
+  - `ranks.json`: `{"YYYY-MM-DD" (Sunday): {"volume": [i, ... <= 200], "market_cap": [i, ... <= 200]}}`.
+  - `prices.json`: array by `i`: `[start_day_offset_from_window.start, close|null, ...]` (null inside = gap day) or `null`. Full closes for coins ever in a weekly top 200; last 30 closes up to `death_date` for other dead coins; `null` otherwise.
+  - Value at date D = state at D 00:00 UTC. GeckoTerminal day candles are shifted +1 day (candle D close/volume -> D+1 00:00) to match Coingecko daily points.
+  - Window end default = today - 3 days (last completed UTC day, minus the 2-day revision period).
+  - The CSV is `public/data/graveyard.csv` (not `public/graveyard.csv`); extra columns `status`, `death_reason`, `death_basis`, `source`; one row per coin with a `death_date` (delisted and listed zombies).
+  - Onchain afterlife (`onchain_last_date`, `onchain_vol14_usd`) is fetched for inactive coins and for coins on the GT fallback only (call budget), not for listed zombies with full Coingecko data.
+
 ## 1. Universe
 - A coin is a "Solana coin" when Coingecko lists a `solana` platform address for it (`/coins/list?include_platform=true`). Native SOL is added by hand (it has no platform address).
 - Two universes, built from the same files:

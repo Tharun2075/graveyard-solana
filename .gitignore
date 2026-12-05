@@ -5,3 +5,6 @@ node_modules/
 dist/
 probe/out-*.log
 probe/out/markets-keyless.json
+__pycache__/
+*.tmp
+public/data/.publish.lock
