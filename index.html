@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Graveyard: Solana backtests with the dead coins</title>
+    <meta name="description" content="A Solana backtester that keeps the 3,743 coins CoinGecko delisted. Survivors-only versus full history, a searchable graveyard of dead coins, a CSV, and a read-only wallet replay." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/data/view-default.json" as="fetch" crossorigin="anonymous" />
+  </head>
+  <body>
+    <div id="app"><p class="booting">Loading the backtest result.</p></div>
+    <noscript>This page runs the backtest in your browser and needs JavaScript. The dead-coin list is at /data/graveyard.csv.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

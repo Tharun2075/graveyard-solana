@@ -1,0 +1,127 @@
+// View model shared by the browser worker, the build-time precompute script and the UI smoke tests.
+// All return math is the engine's (runBacktest); this file only picks the three runs and shapes them for the chart.
+import { runBacktest } from "../engine/index.ts";
+import type { Dataset, DeathMode, RunResult, StrategyName, UniverseFilter } from "../engine/index.ts";
+
+export const START_USD = 10_000;
+export const COST_BPS = 50;
+export const BAND_SKIP = 50;
+/** Shown on every result view (brief + organiser rules). */
+export const DISCLAIMER = "Past performance, not investment advice. Survivorship-corrected results are estimates where price history is incomplete.";
+
+export interface ViewOpts {
+  universeFilter: UniverseFilter;
+  strategy: Exclude<StrategyName, "fixed">;
+  /** 20 | 50 | 100; ignored for index-volume. */
+  n: number;
+  deathMode: DeathMode;
+}
+
+export const DEFAULT_OPTS: ViewOpts = { universeFilter: "longtail", strategy: "top-volume", n: 20, deathMode: "exit" };
+
+export interface GridRow {
+  row: number;
+  universeFilter: UniverseFilter;
+  strategy: string;
+  n: number | null;
+  deathMode: DeathMode;
+  survivorSet?: "today-top";
+  added?: boolean;
+  survivors: number;
+  all: number;
+  gap: number;
+  deadHeld: number;
+  endRatio: number;
+}
+
+export interface LineSummary {
+  /** Total return as a fraction (-0.9944 = -99.44%). */
+  ret: number;
+  endUsd: number;
+  maxDrawdown: number;
+}
+
+export interface DeadHeldEvent { coin: string; symbol: string; date: string; price: number; valueUsd: number }
+
+export interface ViewResult {
+  key: string;
+  opts: ViewOpts;
+  /** Grid row of STRATEGY-RESULTS for the point-in-time pair, or null when the combination is not in the grid. */
+  row: number | null;
+  /** Grid row whose survivors column is the today's-list line (rows 41-46), or null. */
+  todayRow: number | null;
+  dates: string[];
+  /** USD equity per day (start $10,000), one array per line. */
+  lines: { today: number[]; pit: number[]; full: number[] };
+  summary: { today: LineSummary; pit: LineSummary; full: LineSummary };
+  deadHeld: number;
+  deadEvents: DeadHeldEvent[];
+  faults: number;
+  dataVersion: number | string;
+}
+
+export function viewKey(o: ViewOpts): string {
+  return `${o.universeFilter}|${o.strategy}|${o.strategy === "index-volume" ? "all" : o.n}|${o.deathMode}`;
+}
+
+/** STRATEGY-RESULTS row matching these options (pre-declared rows use survivorSet "listed"). */
+export function findRow(grid: GridRow[], o: ViewOpts, survivorSet: "listed" | "today-top"): GridRow | null {
+  return grid.find((r) => r.universeFilter === o.universeFilter && r.strategy === o.strategy && r.deathMode === o.deathMode
+    && (o.strategy === "index-volume" ? r.n === null : r.n === o.n)
+    && ((r.survivorSet ?? "listed") === survivorSet)) ?? null;
+}
+
+function summary(r: RunResult): LineSummary {
+  return { ret: r.totalReturn, endUsd: (1 + r.totalReturn) * START_USD, maxDrawdown: r.maxDrawdown };
+}
+
+export function computeView(ds: Dataset, o: ViewOpts, grid: GridRow[] = []): ViewResult {
+  const base = {
+    strategy: o.strategy,
+    n: o.strategy === "index-volume" ? 200 : o.n,
+    costBps: COST_BPS,
+    deathMode: o.deathMode,
+    universeFilter: o.universeFilter,
+    skip: BAND_SKIP,
+  };
+  const pit = runBacktest(ds, { ...base, survivorSet: "listed" }, "survivors");
+  const today = runBacktest(ds, { ...base, survivorSet: "today-top" }, "survivors");
+  const full = runBacktest(ds, { ...base, survivorSet: "listed" }, "graveyard");
+  const usd = (r: RunResult) => r.equity.map((p) => p.value * START_USD);
+  return {
+    key: viewKey(o),
+    opts: o,
+    row: findRow(grid, o, "listed")?.row ?? null,
+    todayRow: findRow(grid, o, "today-top")?.row ?? null,
+    dates: full.equity.map((p) => p.date),
+    lines: { today: usd(today), pit: usd(pit), full: usd(full) },
+    summary: { today: summary(today), pit: summary(pit), full: summary(full) },
+    deadHeld: full.deadHeld,
+    deadEvents: full.deadEvents.map((e) => ({ coin: e.coin, symbol: e.symbol, date: e.date, price: e.price, valueUsd: e.value * START_USD })),
+    faults: full.faults.length,
+    dataVersion: ds.version.version,
+  };
+}
+
+/** Weekly equity rows (every Monday plus the last day) as CSV, values in USD from $10,000. */
+export const EQUITY_CSV_HEADER = "date,todays_list_usd,point_in_time_survivors_usd,full_history_with_graveyard_usd";
+
+export function equityCsv(v: Pick<ViewResult, "dates" | "lines" | "opts" | "dataVersion">): string {
+  const o = v.opts;
+  const lines = [
+    `# Graveyard backtest, weekly equity from $10,000. universe=${o.universeFilter} strategy=${o.strategy} n=${o.strategy === "index-volume" ? "all" : o.n} death=${o.deathMode} cost=${COST_BPS}bps/side data=v${v.dataVersion}. The first row is after the opening buy fee. Data provided by CoinGecko (https://www.coingecko.com/en/api). Past performance, not investment advice.`,
+    EQUITY_CSV_HEADER,
+  ];
+  const last = v.dates.length - 1;
+  v.dates.forEach((d, k) => {
+    const monday = new Date(`${d}T00:00:00Z`).getUTCDay() === 1;
+    if (!monday && k !== last) return;
+    lines.push([d, v.lines.today[k]!.toFixed(2), v.lines.pit[k]!.toFixed(2), v.lines.full[k]!.toFixed(2)].join(","));
+  });
+  return lines.join("\n") + "\n";
+}
+
+/** Rounds a chart series to 8 significant digits (cents stay exact up to $1M) for the precomputed first-paint file. */
+export function roundSeries(xs: number[]): number[] {
+  return xs.map((x) => Number(x.toPrecision(8)));
+}

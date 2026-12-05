@@ -3,8 +3,12 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2022"],
-    "types": ["node"],
+    "lib": [
+      "ES2022"
+    ],
+    "types": [
+      "node"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "erasableSyntaxOnly": true,
@@ -14,5 +18,10 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["engine/**/*.ts", "tests/engine/**/*.ts", "vitest.config.ts"]
+  "include": [
+    "engine/**/*.ts",
+    "tests/engine/**/*.ts",
+    "tests/ui/**/*.ts",
+    "vitest.config.ts"
+  ]
 }

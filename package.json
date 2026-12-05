@@ -9,14 +9,30 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "dev": "node scripts/precompute.mjs && vite",
+    "build": "node scripts/precompute.mjs && vite build",
+    "build:engine": "tsc -p tsconfig.build.json",
+    "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/tsconfig.json --noEmit && tsc -p replay/tsconfig.json --noEmit",
     "backtest": "node cli.mjs"
   },
   "devDependencies": {
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "^24.19.4",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2",
+    "wrangler": "4.165.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
+    "preact": "^11.2.0"
   }
 }

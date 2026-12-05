@@ -4,7 +4,7 @@
     "noEmit": false,
     "allowImportingTsExtensions": false,
     "declaration": true,
-    "outDir": "dist/engine",
+    "outDir": "build/engine",
     "rootDir": "engine",
     "types": []
   },

@@ -1,0 +1,123 @@
+// Wallet replay: read-only. Paste a Solana address; holdings come from the public Solana RPC in this browser,
+// prices from the dataset (and /api/token-ohlcv for mints it lacks). No wallet connect, no signature, ever.
+import { useEffect, useRef, useState } from "preact/hooks";
+import type { EngineClient } from "./client.ts";
+import type { ReplayView } from "./messages.ts";
+import { DISCLAIMER } from "./model.ts";
+import { count, date as fmtDate, pct, pp, shortAddr } from "./format.ts";
+
+export const SAMPLE_ADDRESS = "2KnennQUxYdHL79LEBzEpJTGUUY45WF1wjNkkWRYvixJ";
+
+const STAGES: Record<string, string> = {
+  "token-accounts": "Reading token accounts",
+  signatures: "Reading recent transactions",
+  prices: "Fetching prices",
+  backtest: "Running the backtest",
+};
+
+export function ReplayPanel({ engine }: { engine: EngineClient }) {
+  const [addr, setAddr] = useState("");
+  const [res, setRes] = useState<ReplayView | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const sec = useRef<HTMLElement>(null);
+  const started = useRef(false);
+
+  const run = async (address: string, sample: boolean) => {
+    setErr(null);
+    setBusy(sample ? "Loading the sample wallet" : "Asking the Solana RPC");
+    try {
+      const r = await engine.replay(address, sample, (stage, done, total) =>
+        setBusy(`${STAGES[stage] ?? stage}${total > 1 ? ` (${done} of ${total})` : ""}`));
+      setRes(r);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // The sample wallet replays by itself once the section comes near the screen.
+  useEffect(() => {
+    const el = sec.current;
+    if (!el || typeof IntersectionObserver !== "function") return;
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting) && !started.current) { started.current = true; io.disconnect(); void run(SAMPLE_ADDRESS, true); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const submit = (ev: Event) => {
+    ev.preventDefault();
+    const a = addr.trim();
+    if (!a) { void run(SAMPLE_ADDRESS, true); return; }
+    void run(a, false);
+  };
+
+  const bt = res?.backtest ?? null;
+  const dead = res?.touched.filter((t) => t.dead) ?? [];
+
+  return (
+    <section id="wallet" class="section" ref={sec}>
+      <h2>Replay a wallet</h2>
+      <p class="lede">
+        Paste any Solana wallet address. The page reads which coins it ever held from the public Solana RPC, right here in your
+        browser, then backtests those coins twice: once with only the ones still listed today, once with the dead ones kept.
+        Read-only: no wallet connection and nothing to sign.
+      </p>
+      <form class="replay-form" onSubmit={submit}>
+        <label for="addr">Solana address</label>
+        <div class="replay-row">
+          <input id="addr" class="mono" type="text" inputMode="text" autoComplete="off" spellcheck={false}
+            placeholder={`${SAMPLE_ADDRESS} (sample)`} value={addr} onInput={(e) => setAddr((e.target as HTMLInputElement).value)} />
+          <button type="submit" class="btn" disabled={busy != null}>Replay this wallet</button>
+        </div>
+        <p class="small">Leave it empty to replay the sample wallet: an active meme-coin trader, answers cached from the RPC.</p>
+      </form>
+      <div class="replay-out" aria-live="polite">
+        {busy && <p class="progress"><span class="spinner" aria-hidden="true" />{busy}</p>}
+        {err && <p class="error"><b>Could not replay that wallet.</b> {err}</p>}
+        {res && (
+          <div class={busy ? "is-busy" : ""}>
+            {res.note && <p class="notice">{res.note}</p>}
+            <p class="replay-head">
+              <span class="mono">{shortAddr(res.address)}</span>{" "}
+              {res.live ? "read live from the Solana RPC just now" : `cached sample, RPC answers fetched on ${fmtDate(res.cachedOn?.slice(0, 10) ?? null)}`}
+            </p>
+            <dl class="facts">
+              <div><dt>Token accounts</dt><dd class="num">{count(res.tokenAccounts)}</dd></div>
+              <div><dt>Coins in our data</dt><dd class="num">{count(res.touched.length)}</dd></div>
+              <div><dt>Of those, dead</dt><dd class="num">{count(dead.length)}</dd></div>
+              <div><dt>Not on CoinGecko</dt><dd class="num">{count(res.untracked)}</dd></div>
+            </dl>
+            {bt ? (
+              <p class="replay-result">
+                Equal weight in each coin from the week it first appeared in the wallet, rebalanced weekly, {fmtDate(bt.startDate)} to {fmtDate(bt.endDate)}:
+                only the {bt.survivorCoins} still listed <b class="num">{pct(bt.survivorsReturn)}</b>; all {bt.coins} with the dead ones kept{" "}
+                <b class="num">{pct(bt.allReturn)}</b>. Gap <b class="num">{pp(bt.gap)}</b>.
+              </p>
+            ) : (
+              <p class="replay-result">Too few of this wallet's coins have price history in the window to run a backtest.</p>
+            )}
+            {dead.length > 0 && (
+              <details class="dead-touched">
+                <summary>The {dead.length} dead coin{dead.length > 1 ? "s" : ""} this wallet touched</summary>
+                <ul>
+                  {dead.map((t) => (
+                    <li key={t.id}>
+                      <a href={`https://www.coingecko.com/en/coins/${encodeURIComponent(t.id)}`} target="_blank" rel="noopener noreferrer">{t.name}</a>{" "}
+                      <span class="mono">{t.symbol.toUpperCase()}</span>, {t.status === "inactive" ? "delisted" : "zombie"} on {fmtDate(t.deathDate)}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {res.notes.length > 0 && <ul class="small notes">{res.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+            <p class="disclaimer">{DISCLAIMER}</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -8,3 +8,7 @@ probe/out/markets-keyless.json
 __pycache__/
 *.tmp
 public/data/.publish.lock
+build/
+public/data/view-default.json
+public/data/graveyard-list.json
+.wrangler/

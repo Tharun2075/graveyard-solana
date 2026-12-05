@@ -1,8 +1,8 @@
-# Graveyard. Pipeline targets: `make data`, `make test-pipeline`.
+# Graveyard. Web app: `make demo`, `make test`, `make leakcheck`. Pipeline: `make data`, `make test-pipeline`.
 SHELL := /bin/bash
 PY ?= python3
 
-.PHONY: data test-pipeline
+.PHONY: demo build test leakcheck data test-pipeline
 
 # Builds public/data/ from the Coingecko Pro API (~25k calls, resumable via cache/).
 # Key source, in order: COINGECKO_PRO_API_KEY already in the environment; .env
@@ -22,3 +22,27 @@ data:
 # Pipeline tests (fake HTTP, no key, no network): T3 compare-and-set, 429 storm, death dates.
 test-pipeline:
 	$(PY) -m pytest tests/pipeline -q
+
+# Clean install, build, serve dist/ with the /api/token-ohlcv Pages Function on http://127.0.0.1:$(PORT).
+# Works with no key at all (the page, the chart, the graveyard and the cached sample wallet need none). For live
+# wallet prices of coins outside the dataset, copy .env.example to .env and set COINGECKO_PRO_API_KEY: the key is
+# handed to the local Function through .dev.vars (gitignored) and never reaches the page.
+PORT ?= 8788
+demo:
+	npm ci
+	npm run build
+	@if [ -f .env ] && grep -q '^COINGECKO_PRO_API_KEY=.' .env; then \
+	  grep '^COINGECKO_PRO_API_KEY=' .env > .dev.vars; echo "demo: price proxy key taken from .env (not printed)"; \
+	else echo "demo: no key in .env, serving without the live price proxy (sample wallet still works)"; fi
+	WRANGLER_SEND_METRICS=false npx wrangler pages dev dist --ip 127.0.0.1 --port $(PORT)
+
+build:
+	npm run build
+
+test:
+	npm run typecheck
+	npm test
+
+# No key may ever reach the repo sources or the built site.
+leakcheck:
+	@if grep -ri "cg-" dist/ src/; then echo "leakcheck: FAIL"; exit 1; else echo "leakcheck: ok"; fi
