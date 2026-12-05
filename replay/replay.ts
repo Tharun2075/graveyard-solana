@@ -32,7 +32,7 @@ export interface ReplayProgress {
 export type OhlcvFetcher = (mint: string, beforeTs?: number) => Promise<number[][] | null>;
 
 export interface ReplayOptions {
-  /** RPC endpoint (default https://api.mainnet-beta.solana.com). Ignored when `rpc` is given. */
+  /** RPC endpoint (default "/api/rpc", the site relay; scripts pass a full URL such as PUBLIC_RPC). Ignored when `rpc` is given. */
   endpoint?: string;
   rpc?: WalletRpc;
   /** v2 first-seen dates from getSignaturesForAddress on each matched token account. false = off; number = limit (<= 200). Default 200. */
@@ -130,9 +130,9 @@ export async function replayWallet(address: string, ds: Dataset, opts: ReplayOpt
   try {
     return await replayWith(rpc, wanted, wanted, ds, opts, null, null);
   } catch (e) {
-    if (!(e instanceof RpcHttpError) || (e.status !== 403 && e.status !== 429) || !opts.fallback) throw e;
+    if (!(e instanceof RpcHttpError) || ![403, 429, 502, 503].includes(e.status) || !opts.fallback) throw e;
     const cached = typeof opts.fallback === "function" ? await opts.fallback() : opts.fallback;
-    const reason = `Live Solana RPC refused (${e.message}); showing the cached sample wallet as fetched on ${cached.fetchedAt.slice(0, 10)}, not live data.`;
+    const reason = `The Solana RPC relay did not answer (${e.message}); showing the cached sample wallet as fetched on ${cached.fetchedAt.slice(0, 10)}, not live data.`;
     return replayWith(new CachedRpc(cached), cached.address, wanted, ds, opts, cached.fetchedAt, reason);
   }
 }

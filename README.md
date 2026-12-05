@@ -27,7 +27,12 @@ make demo
 
 Then open http://127.0.0.1:8788 (set another port with `make demo PORT=9000`).
 
-`make demo` runs `npm ci`, builds the site and serves `dist/` with the `/api/token-ohlcv` function through `wrangler pages dev`.
+`make demo` runs `npm ci`, builds the site and serves `dist/` with the `/api/token-ohlcv` and `/api/rpc` functions through `wrangler pages dev`.
+
+Server environment (Cloudflare Pages secrets in production, `.dev.vars` locally; neither ever reaches the page):
+
+- `COINGECKO_PRO_API_KEY`: CoinGecko Pro key for `/api/token-ohlcv`.
+- `SOLANA_RPC_URL`: Solana RPC URL that the read-only relay `/api/rpc` forwards to (a keyed provider URL in production). Unset: `/api/rpc` answers 503 and the replay shows the labelled cached sample wallet. `make demo` fills it with the public mainnet RPC when `.env` leaves it empty.
 
 - Without a key (leave `COINGECKO_PRO_API_KEY` empty): the whole backtest, every strategy row, the dead-coin table, the CSV downloads and the sample wallet replay work. The dataset ships in `public/data/`.
 - With a CoinGecko Pro key in `.env`: a wallet replay can also fetch live daily prices for tokens that are not in the dataset. The key goes to the local server function through `.dev.vars` (gitignored) and never reaches the page.
@@ -51,11 +56,11 @@ The core result is impossible without CoinGecko: the dead coins come from the in
 ## How Solana is used
 
 - The universe is every CoinGecko coin with a Solana token address (native SOL included), from large caps to pump.fun-era tokens. Prices for coins CoinGecko does not chart come from Solana DEX pools through GeckoTerminal on-chain data.
-- The wallet replay reads a wallet's token holdings from the public Solana RPC (`https://api.mainnet-beta.solana.com`) in the browser. It is read only: no signature, no transaction. RPC methods (`replay/rpc.ts`):
+- The wallet replay reads a wallet's token holdings through the site's read-only relay `/api/rpc` (`functions/api/rpc.ts`): it forwards only the two read methods below, refuses batches and bodies over 4 KB, and keeps the RPC provider URL and key on the server. Browsers cannot call the public Solana RPC directly: it answers 403 to any request with a web page's Origin. It is read only: no signature, no transaction. RPC methods (`replay/rpc.ts`):
   - `getTokenAccountsByOwner` for the Token and Token-2022 programs (empty accounts included, so coins sold long ago still count)
   - `getSignaturesForAddress` on each matched token account, to find when the wallet first held it
 - "Connect wallet (read only)" finds Solana wallets through the Wallet Standard (`@wallet-standard/app`) and calls only `standard:connect` to read the public address into the replay field, exactly as if it had been pasted; it never requests a signature or a transaction (`src/wallet.ts`).
-- Each mint address is matched to the dataset and the holdings are replayed with the same dead-coin rules. If the public RPC answers 403 or 429, a cached sample wallet is shown and labelled.
+- Each mint address is matched to the dataset and the holdings are replayed with the same dead-coin rules. If the relay or its RPC answers 403, 429, 502 or 503 (503 also means `SOLANA_RPC_URL` is not set), a cached sample wallet is shown and labelled "not live data".
 
 ## Method
 

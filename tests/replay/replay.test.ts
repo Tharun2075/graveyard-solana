@@ -145,7 +145,7 @@ describe("RPC refusal -> cached sample wallet", () => {
     signatures: {},
     signatureLimit: 200,
   };
-  for (const status of [403, 429]) {
+  for (const status of [403, 429, 503]) {
     it(`HTTP ${status} -> cached answers, flagged not live, with the fetch date`, async () => {
       const calls: string[] = [];
       const rpc = new HttpRpc({

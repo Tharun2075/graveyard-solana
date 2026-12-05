@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isSolanaAddress } from "./base58.ts";
-import { DEFAULT_RPC, HttpRpc, TOKEN_PROGRAMS } from "./rpc.ts";
+import { HttpRpc, PUBLIC_RPC, TOKEN_PROGRAMS } from "./rpc.ts";
 import type { CachedWallet, RpcSignature, RpcTokenAccount } from "./rpc.ts";
 import { MAX_SIGNATURES } from "./replay.ts";
 
@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const address = args[0] ?? "";
 const opt = (k: string) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
-const endpoint = opt("--endpoint") ?? DEFAULT_RPC;
+const endpoint = opt("--endpoint") ?? PUBLIC_RPC;
 if (!isSolanaAddress(address)) { console.error("usage: node replay/fetch-sample.ts <wallet address>"); process.exit(2); }
 
 /** Solana mints Coingecko knows: the shipped dataset if built, else the pipeline's cached coin lists. */

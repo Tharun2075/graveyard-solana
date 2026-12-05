@@ -23,7 +23,7 @@ data:
 test-pipeline:
 	$(PY) -m pytest tests/pipeline -q
 
-# Clean install, build, serve dist/ with the /api/token-ohlcv Pages Function on http://127.0.0.1:$(PORT).
+# Clean install, build, serve dist/ with the /api/token-ohlcv and /api/rpc Pages Functions on http://127.0.0.1:$(PORT).
 # Works with no key at all (the page, the chart, the graveyard and the cached sample wallet need none). For live
 # wallet prices of coins outside the dataset, copy .env.example to .env and set COINGECKO_PRO_API_KEY: the key is
 # handed to the local Function through .dev.vars (gitignored) and never reaches the page.
@@ -31,9 +31,13 @@ PORT ?= 8788
 demo:
 	npm ci
 	npm run build
+	@: > .dev.vars
 	@if [ -f .env ] && grep -q '^COINGECKO_PRO_API_KEY=.' .env; then \
-	  grep '^COINGECKO_PRO_API_KEY=' .env > .dev.vars; echo "demo: price proxy key taken from .env (not printed)"; \
+	  grep '^COINGECKO_PRO_API_KEY=' .env >> .dev.vars; echo "demo: price proxy key taken from .env (not printed)"; \
 	else echo "demo: no key in .env, serving without the live price proxy (sample wallet still works)"; fi
+	@if [ -f .env ] && grep -q '^SOLANA_RPC_URL=.' .env; then \
+	  grep '^SOLANA_RPC_URL=' .env >> .dev.vars; echo "demo: Solana RPC relay upstream taken from .env (not printed)"; \
+	else echo "SOLANA_RPC_URL=https://api.mainnet-beta.solana.com" >> .dev.vars; echo "demo: Solana RPC relay uses the public mainnet RPC"; fi
 	WRANGLER_SEND_METRICS=false npx wrangler pages dev dist --ip 127.0.0.1 --port $(PORT)
 
 build:

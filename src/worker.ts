@@ -1,5 +1,5 @@
 // Runs the engine off the main thread: loads the static dataset once, then answers view and wallet-replay requests.
-// Only same-origin static files, our own /api/token-ohlcv and the public Solana RPC are fetched. No key exists here.
+// Only same-origin static files, our own /api/token-ohlcv and our read-only Solana RPC relay /api/rpc are fetched. No key exists here.
 import { loadDataset } from "../engine/index.ts";
 import type { Dataset, RawDataset } from "../engine/index.ts";
 import { CachedRpc, InvalidAddressError, proxyOhlcv, replayWallet } from "../replay/index.ts";
@@ -84,7 +84,7 @@ async function replay(id: number, address: string, useSample: boolean) {
     // Network error, CORS refusal or any RPC failure: say so, then show the cached sample wallet (never as live).
     const why = (e as Error).message || "network error";
     const r = await replayWallet(cached.address, ds, { rpc: new CachedRpc(cached), onProgress });
-    const note = `The public Solana RPC did not answer for this address (${why}). Showing the cached sample wallet as fetched on ${cached.fetchedAt.slice(0, 10)}, not live data. Try again in a minute.`;
+    const note = `The Solana RPC relay did not answer for this address (${why}). Showing the cached sample wallet as fetched on ${cached.fetchedAt.slice(0, 10)}, not live data. Try again in a minute.`;
     post({ type: "replay", id, result: shape({ ...r, live: false, cachedOn: cached.fetchedAt }, note) });
   }
 }

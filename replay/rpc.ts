@@ -1,7 +1,10 @@
 // Read-only Solana JSON-RPC over plain fetch (3 methods). No signing method exists in this module.
 // REUSE: raw fetch JSON-RPC instead of @solana/kit: three read calls do not justify a dependency in the browser bundle.
 
-export const DEFAULT_RPC = "https://api.mainnet-beta.solana.com";
+/** Browser default: the site's read-only relay (functions/api/rpc.ts). Public RPCs refuse browser Origins (403). */
+export const DEFAULT_RPC = "/api/rpc";
+/** Full URL for Node scripts and tests (answers calls without an Origin header). */
+export const PUBLIC_RPC = "https://api.mainnet-beta.solana.com";
 export const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 /** Token-2022 (many pump.fun-era mints). Checked 2026-12-04: owner of 9 of 100 inactive Solana mints sampled. */
 export const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
@@ -41,7 +44,7 @@ export interface WalletRpc {
   getSignaturesForAddress(address: string, limit: number): Promise<RpcSignature[]>;
 }
 
-/** HTTP-level refusal (403 / 429 / other). `status` drives the cached fallback. */
+/** HTTP-level refusal (403 / 429 / 503 relay not configured or upstream busy / other). `status` drives the cached fallback. */
 export class RpcHttpError extends Error {
   readonly status: number;
   readonly method: string;

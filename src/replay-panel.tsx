@@ -1,5 +1,5 @@
 // Wallet replay: read-only. Paste a Solana address or connect a wallet (Wallet Standard, standard:connect only: it
-// shares the public address and nothing else); holdings come from the public Solana RPC in this browser, prices
+// shares the public address and nothing else); holdings come from Solana RPC through the site's read-only relay /api/rpc, prices
 // from the dataset (and /api/token-ohlcv for mints it lacks). No signature, no transaction, ever.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { EngineClient } from "./client.ts";
@@ -64,8 +64,8 @@ export function ReplayPanel({ engine }: { engine: EngineClient }) {
     <section id="wallet" class="section" ref={sec}>
       <h2>Replay a wallet</h2>
       <p class="lede">
-        Paste any Solana wallet address, or connect your wallet to fill it in. The page reads which coins it ever held from the public Solana RPC, right here in your
-        browser, then backtests those coins twice: once with only the ones still listed today, once with the dead ones kept.
+        Paste any Solana wallet address, or connect your wallet to fill it in. The page reads which coins it ever held from Solana through this site's read-only relay
+        (two read methods only, no signing), then backtests those coins twice: once with only the ones still listed today, once with the dead ones kept.
         Read-only: the page sees only the public address and never asks for a signature.
       </p>
       <form class="replay-form" onSubmit={submit}>

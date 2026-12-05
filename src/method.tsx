@@ -54,7 +54,7 @@ export function Method({ d }: { d: DataInfo }) {
           <h3>How it uses Solana</h3>
           <p>
             The universe is every CoinGecko coin with a Solana token address, from big names to pump.fun-era tokens. The wallet replay calls
-            the public Solana RPC from your browser: <span class="mono">getTokenAccountsByOwner</span> for both the Token and Token-2022
+            Solana RPC through this site's read-only relay: <span class="mono">getTokenAccountsByOwner</span> for both the Token and Token-2022
             programs (empty accounts included, so coins sold long ago still count), then matches each mint address to the dataset.
           </p>
         </div>
