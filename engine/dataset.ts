@@ -1,5 +1,5 @@
 import { dayIndex, dayToDate, msToDay } from "./dates.ts";
-import type { Dataset, Fault, PriceEntry, RawDataset } from "./types.ts";
+import type { Dataset, Fault, Glitch, PriceEntry, RawDataset } from "./types.ts";
 
 /**
  * Turn the four public/data files into arrays the backtest can index by day.
@@ -14,6 +14,7 @@ export function loadDataset(raw: RawDataset): Dataset {
   const days = dayIndex(start, end) + 1;
   if (days <= 0) throw new Error(`version.json: window end ${end} before start ${start}`);
   const loadFaults: Fault[] = [];
+  const glitches: Glitch[] = [];
 
   const closes: Float64Array[] = [];
   const firstDay: number[] = [];
@@ -50,6 +51,7 @@ export function loadDataset(raw: RawDataset): Dataset {
         }
       }
     }
+    for (const g of fixOneDayGlitches(row)) glitches.push({ coin: coin.id, date: dayToDate(start, g.day), ...g });
     let f = -1;
     let l = -1;
     for (let d = 0; d < days; d++) {
@@ -92,10 +94,38 @@ export function loadDataset(raw: RawDataset): Dataset {
   }
 
   const incomplete = Boolean(version.incomplete) || (version.fetch_failed?.length ?? 0) > 0 || Boolean(raw.longtail?.incomplete);
-  return { version, start, end, days, universe, closes, firstDay, lastDay, ranks, loadFaults, incomplete, longtail };
+  return { version, start, end, days, universe, closes, firstDay, lastDay, ranks, loadFaults, glitches, incomplete, longtail };
 }
 
 function priceEntry(prices: RawDataset["prices"], i: number): PriceEntry {
   if (Array.isArray(prices)) return prices[i] ?? null;
   return prices[String(i)] ?? null;
+}
+
+/** A one-day print this many times above (or below 1/x of) BOTH neighbours is a glitch... */
+export const GLITCH_FACTOR = 20;
+/** ...but only when the two neighbours agree within 50% (so a real step change is never touched). */
+export const GLITCH_NEIGHBOUR_RATIO = 1.5;
+
+/**
+ * One-day price glitches (e.g. CoinGecko daily close 0.00202 -> 6.60 -> 0.00214): a close more than GLITCH_FACTOR x
+ * above or below both the previous and the next day's close, while those two agree within GLITCH_NEIGHBOUR_RATIO,
+ * is replaced in place by the geometric mean of the two neighbours. Detection reads the original row only, so one
+ * fix never feeds the next; a point whose neighbour is itself a glitch is left as is. Returns the changed points.
+ */
+export function fixOneDayGlitches(row: Float64Array): { day: number; old: number; prev: number; next: number; fixed: number }[] {
+  const hits: { day: number; old: number; prev: number; next: number; fixed: number }[] = [];
+  const isGlitch = (d: number) => {
+    const a = row[d - 1]!, v = row[d]!, b = row[d + 1]!;
+    if (!(a > 0 && v > 0 && b > 0)) return false;
+    if (Math.max(a, b) / Math.min(a, b) > GLITCH_NEIGHBOUR_RATIO) return false;
+    return (v > GLITCH_FACTOR * a && v > GLITCH_FACTOR * b) || (v * GLITCH_FACTOR < a && v * GLITCH_FACTOR < b);
+  };
+  for (let d = 1; d < row.length - 1; d++) {
+    if (!isGlitch(d)) continue;
+    if ((d >= 2 && isGlitch(d - 1)) || (d + 2 < row.length && isGlitch(d + 1))) continue;
+    hits.push({ day: d, old: row[d]!, prev: row[d - 1]!, next: row[d + 1]!, fixed: Math.sqrt(row[d - 1]! * row[d + 1]!) });
+  }
+  for (const h of hits) row[h.day] = h.fixed;
+  return hits;
 }

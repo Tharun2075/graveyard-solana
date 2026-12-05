@@ -68,6 +68,16 @@ export interface Fault {
   text: string;
 }
 
+export interface Glitch {
+  coin: string;
+  date: string;
+  day: number;
+  old: number;
+  prev: number;
+  next: number;
+  fixed: number;
+}
+
 export interface Dataset {
   version: VersionFile;
   start: string;
@@ -82,6 +92,8 @@ export interface Dataset {
   ranks: Map<number, { volume: number[]; market_cap: number[] }>;
   /** Faults found while loading (fetch_failed, dup). Copied into every run's fault table. */
   loadFaults: Fault[];
+  /** One-day price glitches replaced by the geometric mean of their neighbours (engine/dataset.ts fixOneDayGlitches). */
+  glitches: Glitch[];
   incomplete: boolean;
   /** Coin indexes excluded by the long-tail filter, with the reason; null when longtail.json was not given. */
   longtail: { excluded: Map<number, string>; rule: string; version: number } | null;
