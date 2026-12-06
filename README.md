@@ -8,7 +8,7 @@ A Solana trader testing a long-tail DEX strategy sees how much the coin list cha
 
 **Live:** https://graveyard-solana.pages.dev
 
-Demo: (link added at submission)
+**Demo video (3 min):** https://youtu.be/csVjrHLjKvA
 
 **Same strategy, same $10,000. Only the coin list changes.** Long-tail Solana coins, the whole weekly top 200 by trading volume, bought every Monday from 6 Jan 2025, valued on 1 Dec 2026, 50 bps per side. Rounded ending values; this view includes a comparison added after results.
 
