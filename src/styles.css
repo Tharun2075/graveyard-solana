@@ -302,3 +302,19 @@ th.num, td.num { text-align: right; }
 .wallet-none { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .wallet-none .btn { flex: none; white-space: nowrap; }
 .wallet-none > span { flex: 1 1 240px; min-width: 0; }
+
+/* Lead row: rows 33-38 on the first screen */
+.lead { padding-block: 22px 18px; border-bottom: 1px solid var(--line); }
+.lead-h { margin: 0; max-width: 40ch; font: 400 clamp(1.6rem, 3.6vw, 2.6rem)/1.1 var(--serif); text-wrap: balance; }
+.lead-h .lead-x { color: var(--accent); white-space: nowrap; }
+.lead-rows { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .lead-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lead-rows button { width: 100%; text-align: left; display: grid; gap: 2px; padding: 10px 14px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.lead-rows button:hover { border-color: var(--accent); }
+.lr-name { font-size: 0.85rem; color: var(--muted); }
+.lr-money { font: 400 1.35rem/1.2 var(--serif); }
+.lr-money s { color: var(--muted); }
+.lr-money b { color: var(--accent); font-weight: 400; }
+.lr-meta { font-size: 0.8rem; color: var(--muted); }
+.lead-verdict { margin: 14px 0 0; max-width: 72ch; font-size: 1.05rem; }
+.lead-meta { margin: 8px 0 0; }

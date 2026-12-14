@@ -1,0 +1,63 @@
+{
+  "app": "graveyard-solana-backtester",
+  "kind": "SELL",
+  "status": "approved",
+  "version": 1,
+  "approved_by": "chair:study-look:/Users/thar/.workflow/scratch/contests/long-tail-coingecko-api-hackathon-on-solana/LOOK.md",
+  "approved_at": "",
+  "method_run": "/Users/thar/.workflow/scratch/contests/long-tail-coingecko-api-hackathon-on-solana/LOOK.md",
+  "lane": {
+    "accent": "#6B3F47",
+    "highlight": "#A49484"
+  },
+  "light": {
+    "bg": "#F7F5EF",
+    "surface": "#FDFBF7",
+    "ink": "#14120F",
+    "muted": "#5A4A44",
+    "line": "#D9D3C8",
+    "accent": "#6B3F47",
+    "tint": "#F0E6E8",
+    "highlight": "#A49484",
+    "success": "#1F6F5E",
+    "warn": "#8A5A00",
+    "error": "#A32D2D"
+  },
+  "dark": {
+    "bg": "#13110E",
+    "surface": "#1C1915",
+    "ink": "#F2EEE6",
+    "muted": "#A89F94",
+    "line": "#332E29",
+    "accent": "#C4A3A8",
+    "tint": "#2A2024",
+    "highlight": "#A49484",
+    "success": "#5FBFA8",
+    "warn": "#E0A84C",
+    "error": "#E58484"
+  },
+  "chart": [
+    "#6B3F47",
+    "#A49484",
+    "#8C8A99",
+    "#B46464",
+    "#5A6B7A"
+  ],
+  "type": {
+    "display": "Instrument Serif",
+    "body": "Geist",
+    "mono": "Geist Mono"
+  },
+  "motion": {
+    "signature": "backtest line splits into survivors and graveyard on load, 900ms ease-out, once"
+  },
+  "print": {},
+  "allow_external": [
+    {
+      "colour": "#4BCC00",
+      "reason": "third-party logo: Coingecko wordmark in footer attribution only",
+      "date": "2026-12-04"
+    }
+  ],
+  "tolerance_de00": 1.0
+}

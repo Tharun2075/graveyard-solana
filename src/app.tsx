@@ -7,6 +7,7 @@ import { Method } from "./method.tsx";
 import { ReplayPanel } from "./replay-panel.tsx";
 import { WalletTop } from "./wallet-card.tsx";
 import { HeroLines } from "./hero-money.tsx";
+import { LeadRow, stamp } from "./lead-row.tsx";
 import { Credit, TrustBox } from "./trust-box.tsx";
 import { DEFAULT_OPTS, DISCLAIMER, equityCsv, viewKey } from "./model.ts";
 import type { GridRow, ViewOpts, ViewResult } from "./model.ts";
@@ -134,6 +135,7 @@ export function App({ boot }: { boot: Boot }) {
 
       <main>
         <WalletTop res={mine} />
+        <LeadRow grid={boot.grid} builtAt={d.built_at} windowEnd={d.window.end} onShow={show} />
         <section id="result" class="hero" aria-labelledby="headline">
           <div class="hero-top">
             <div class="hero-lead">
@@ -279,7 +281,7 @@ export function App({ boot }: { boot: Boot }) {
           <a href="https://www.geckoterminal.com" target="_blank" rel="noopener noreferrer">On-chain data provided by GeckoTerminal</a>
         </p>
         <p class="small">
-          Graveyard is open source under the MIT licence (<a href="https://github.com/Tharun2075/graveyard-solana" target="_blank" rel="noopener noreferrer">Source code</a>). Dataset v{d.version}, {fmtDate(d.window.start)} to {fmtDate(d.window.end)}.
+          Graveyard is open source under the MIT licence (<a href="https://github.com/Tharun2075/graveyard-solana" target="_blank" rel="noopener noreferrer">Source code</a>). Dataset v{d.version}, {fmtDate(d.window.start)} to {fmtDate(d.window.end)}, data from CoinGecko last refreshed {stamp(d.built_at)}.
           {engine.ready ? ` Engine loaded in ${(engine.readyMs / 1000).toFixed(1)} s.` : ""}
         </p>
       </footer>
