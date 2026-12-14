@@ -29,6 +29,9 @@
     "tests/ui/headline.test.ts",
     "tests/ui/hero-label.test.ts",
     "tests/ui/polish-wallet.test.ts",
-    "tests/ui/trust.test.ts"
+    "tests/ui/trust.test.ts",
+    "tests/ui/basket.test.ts",
+    "tests/ui/share-card.test.ts",
+    "tests/engine/death-band.test.ts"
   ]
 }

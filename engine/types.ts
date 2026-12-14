@@ -128,6 +128,8 @@ export interface RunOptions {
   skip?: number;
   /** For strategy "fixed": coin ids, symbols or Solana addresses. */
   fixed?: string[];
+  /** For strategy "fixed": optional entry date (YYYY-MM-DD) per entry of `fixed`, same order. The coin joins the basket at the first rebalance on or after it. */
+  fixedFrom?: (string | undefined)[];
   startDate?: string;
   endDate?: string;
   /** Rebalance every N weeks (on Mondays, counted from the first trade Monday). Default 1 = weekly. */
@@ -196,7 +198,7 @@ export interface DeadCoin {
 }
 
 export interface CompareResult {
-  options: Required<Omit<RunOptions, "fixed" | "startDate" | "endDate" | "trace" | "everyWeeks">> & { fixed: string[] };
+  options: Required<Omit<RunOptions, "fixed" | "fixedFrom" | "startDate" | "endDate" | "trace" | "everyWeeks">> & { fixed: string[] };
   /** Excluded-coin count of the long-tail filter (0 for "all"). */
   filteredOut: number;
   survivors: RunResult;

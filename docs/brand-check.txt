@@ -1,7 +1,7 @@
-# Brand check, 2026-12-14T18:22Z. Lock: BRAND.lock (palette + type). Rerun: brand-check . ; python3 docs/imgcheck.py BRAND.lock name=image.png ...
+# Brand check, 2026-12-14T18:40Z. Lock: BRAND.lock (palette + type). Rerun: brand-check . ; python3 docs/imgcheck.py BRAND.lock name=image.png ...
 
 ## 1. Code: every colour literal in the repo vs BRAND.lock (brand-check, exit 0)
-brand-check: PASS graveyard-solana-backtester v1 (73 files, 3 colour literals, 0.17s)
+brand-check: PASS graveyard-solana-backtester v1 (81 files, 3 colour literals, 0.28s)
 
 ## 2. Images: dominant colour clusters (>=1% of area) vs BRAND.lock, CIE76 dE<=10 counts as on-lock (docs/imgcheck.py)
 ## PASS = off-lock clusters cover under 5% of the image. Anti-aliased text edges make up most of the rest.
@@ -63,7 +63,7 @@ earn-entry: PASS  91% of area within dE<=10 of a BRAND.lock colour; off-lock clu
     #FEFEFE  1.1% -> light.surface #FDFBF7 dE= 2.4
     #F1F2F4  1.0% -> light.bg #F7F5EF dE= 4.3
 
-## 3. Demo video (youtu.be/csVjrHLjKvA), 10 frames across 2:57
+## 3. Demo video (youtu.be/fCWIAfi_URg), 10 frames across 2:57
 video-t2s: PASS  97% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 1
 video-t15s: DRIFT  36% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 5
 video-t30s: DRIFT  51% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 5

@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 PY ?= python3
 
-.PHONY: demo build test leakcheck data test-pipeline
+.PHONY: demo build test leakcheck data test-pipeline reproduce
 
 # Builds public/data/ from the Coingecko Pro API (~25k calls, resumable via cache/).
 # Key source, in order: COINGECKO_PRO_API_KEY already in the environment; .env
@@ -39,6 +39,10 @@ demo:
 	  grep '^SOLANA_RPC_URL=' .env >> .dev.vars; echo "demo: Solana RPC relay upstream taken from .env (not printed)"; \
 	else echo "SOLANA_RPC_URL=https://api.mainnet-beta.solana.com" >> .dev.vars; echo "demo: Solana RPC relay uses the public mainnet RPC"; fi
 	WRANGLER_SEND_METRICS=false npx wrangler pages dev dist --ip 127.0.0.1 --port $(PORT)
+
+# Rebuild the three ending values (A, B, C) from the committed snapshot in public/data. No key, no network.
+reproduce:
+	@out=$$(mktemp -d) && node scripts/retest.mjs --out $$out >/dev/null && node -e 'const r=require(process.argv[1]); const v=r.endValuesUsd, f=(x)=>"$$"+x.toFixed(2); console.log("A today top 200 "+f(v.A_todayTop200)+"\nB still listed  "+f(v.B_stillListed)+"\nC full history  "+f(v.C_fullHistory)+"\nmatches STRATEGY-RESULTS.json: "+r.reproduction.exactlyEqualsStrategyResultsJson)' $$out/results.json; rc=$$?; rm -rf "$$out"; exit $$rc
 
 build:
 	npm run build

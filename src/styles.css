@@ -328,10 +328,19 @@ th.num, td.num { text-align: right; }
 @media (min-width: 640px) { .own-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .own-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .own-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); min-width: 0; }
-.own-form select, .own-form input {
+.own-form select, .own-form input:not([type="radio"]), .own-form textarea {
   min-height: 44px; padding: 8px 12px; border-radius: 6px; min-width: 0; width: 100%; box-sizing: border-box;
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.9rem;
 }
 .own-form :disabled { opacity: 0.5; }
+.own-family { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 24px; border: 0; padding: 0; margin: 0; }
+.own-family legend { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; padding: 0; }
+.own-form label.radio { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-size: 0.9rem; }
+.own-form label.radio input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+.own-basket { grid-column: 1 / -1; }
+.own-form textarea { font-family: var(--mono); font-size: 0.85rem; resize: vertical; line-height: 1.5; }
+.basket-matches { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.basket-matches code { font-family: var(--mono); color: var(--ink); }
 .own-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; grid-column: 1 / -1; }
 .own-facts dd.small { font-size: 0.85rem; color: var(--muted); }
+.share-msg { align-self: center; color: var(--muted); font-size: 0.9rem; }

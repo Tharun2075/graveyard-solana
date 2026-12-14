@@ -1,6 +1,6 @@
 // View model shared by the browser worker, the build-time precompute script and the UI smoke tests.
 // All return math is the engine's (runBacktest); this file only picks the three runs and shapes them for the chart.
-import { runBacktest } from "../engine/index.ts";
+import { resolveCoin, runBacktest } from "../engine/index.ts";
 import type { Dataset, DeathMode, RunResult, StrategyName, UniverseFilter } from "../engine/index.ts";
 
 export const START_USD = 10_000;
@@ -172,17 +172,49 @@ export interface CustomOpts {
   /** "" = start / end of the data. */
   startDate: string;
   endDate: string;
+  /** Second rule family: your own basket, one "mint, coin id or symbol[, YYYY-MM-DD entry date]" per line. "" = use the rank rule above. */
+  basket: string;
 }
 
 export const DEFAULT_CUSTOM: CustomOpts = {
   universeFilter: "longtail", strategy: "index-volume", n: 200, skip: BAND_SKIP, costBps: COST_BPS,
-  deathMode: "exit", everyWeeks: 1, startDate: "", endDate: "",
+  deathMode: "exit", everyWeeks: 1, startDate: "", endDate: "", basket: "",
 };
+
+export const BASKET_MAX = 50;
+
+export interface BasketLine {
+  /** What the trader typed (mint, coin id or symbol). */
+  key: string;
+  /** Entry date, YYYY-MM-DD, or "" = from the start. */
+  from: string;
+}
+
+/** Parses the pasted basket: one coin per line (commas, tabs or spaces split the optional date); "#" starts a comment. */
+export function parseBasket(text: string): { lines: BasketLine[]; errors: string[] } {
+  const lines: BasketLine[] = [];
+  const errors: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const t = raw.replace(/#.*/, "").trim();
+    if (!t) continue;
+    const [key, from = "", ...rest] = t.split(/[\s,;]+/);
+    if (rest.length) { errors.push(`"${t}": expected "coin, YYYY-MM-DD"`); continue; }
+    if (from && !/^\d{4}-\d{2}-\d{2}$/.test(from)) { errors.push(`"${t}": entry date must be YYYY-MM-DD`); continue; }
+    if (lines.length >= BASKET_MAX) { errors.push(`only the first ${BASKET_MAX} coins are used`); break; }
+    lines.push({ key: key!, from });
+  }
+  return { lines, errors };
+}
+
+export interface BasketMatch extends BasketLine {
+  /** Matched coin, or null when nothing in the dataset has this mint, id or symbol. */
+  coin: { id: string; symbol: string; dead: boolean } | null;
+}
 
 export function isDefaultCustom(o: CustomOpts): boolean {
   const d = DEFAULT_CUSTOM;
   return o.universeFilter === d.universeFilter && o.strategy === d.strategy && o.costBps === d.costBps
-    && o.deathMode === d.deathMode && o.everyWeeks === d.everyWeeks && !o.startDate && !o.endDate;
+    && o.deathMode === d.deathMode && o.everyWeeks === d.everyWeeks && !o.startDate && !o.endDate && !o.basket.trim();
 }
 
 export interface CustomResult extends MoneyGap {
@@ -194,15 +226,28 @@ export interface CustomResult extends MoneyGap {
   deadHeld: number;
   startDate: string;
   endDate: string;
+  /** Basket runs only: each pasted line and the coin it matched. */
+  basket?: BasketMatch[];
+  /** Basket runs only: lines that could not be read. */
+  basketErrors?: string[];
 }
 
 export function computeCustom(ds: Dataset, o: CustomOpts): CustomResult {
+  const parsed = o.basket.trim() ? parseBasket(o.basket) : null;
+  if (parsed && !parsed.lines.length) throw new Error(parsed.errors[0] ?? "the basket is empty");
+  const basket: BasketMatch[] | undefined = parsed?.lines.map((l) => {
+    const i = resolveCoin(ds.universe, l.key);
+    const c = i >= 0 ? ds.universe[i]! : null;
+    return { ...l, coin: c ? { id: c.id, symbol: c.symbol, dead: c.status === "inactive" } : null };
+  });
+  if (basket && !basket.some((b) => b.coin)) throw new Error("none of the basket lines match a coin in the data (use the token mint address to be exact)");
   const run = {
-    strategy: o.strategy,
-    n: o.strategy === "index-volume" ? 200 : o.n,
+    // A basket holds exactly the pasted coins (equal weight, rebalanced on the buy day), on every Solana coin.
+    ...(parsed ? { strategy: "fixed" as const, fixed: parsed.lines.map((l) => l.key), fixedFrom: parsed.lines.map((l) => l.from || undefined), universeFilter: "all" as const }
+      : { strategy: o.strategy, universeFilter: o.universeFilter }),
+    n: parsed ? BASKET_MAX : o.strategy === "index-volume" ? 200 : o.n,
     costBps: o.costBps,
     deathMode: o.deathMode,
-    universeFilter: o.universeFilter,
     skip: o.skip,
     everyWeeks: o.everyWeeks,
     survivorSet: "listed" as const,
@@ -220,12 +265,13 @@ export function computeCustom(ds: Dataset, o: CustomOpts): CustomResult {
     deadHeld: full.deadHeld,
     startDate: full.equity[0]?.date ?? "",
     endDate: full.equity[full.equity.length - 1]?.date ?? "",
+    ...(parsed ? { basket, basketErrors: parsed.errors } : {}),
   };
 }
 
 /** Pre-declared grid row these inputs reproduce, or null (other cost, frequency, dates, N or skip). */
 export function gridRowFor(grid: GridRow[], o: CustomOpts): GridRow | null {
-  if (o.costBps !== COST_BPS || o.everyWeeks !== 1 || o.startDate || o.endDate) return null;
+  if (o.basket.trim() || o.costBps !== COST_BPS || o.everyWeeks !== 1 || o.startDate || o.endDate) return null;
   if (o.strategy === "band-volume" && o.skip !== BAND_SKIP) return null;
   return findRow(grid, { universeFilter: o.universeFilter, strategy: o.strategy, n: o.n, deathMode: o.deathMode }, "listed");
 }

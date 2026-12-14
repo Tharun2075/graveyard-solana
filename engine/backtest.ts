@@ -123,12 +123,18 @@ function rankList(ds: Dataset, strategy: StrategyName, sunday: number): number[]
   return strategy === "top-mcap" ? r.market_cap : r.volume;
 }
 
+/** Universe index for a coin id, Solana address or symbol (id/address first), or -1. */
+export function resolveCoin(universe: UniverseCoin[], wanted: string): number {
+  const key = wanted.trim().toLowerCase();
+  if (!key) return -1;
+  const i = universe.findIndex((c) => c.id.toLowerCase() === key || (c.addr ?? "").toLowerCase() === key);
+  return i >= 0 ? i : universe.findIndex((c) => c.symbol.toLowerCase() === key);
+}
+
 function resolveFixed(universe: UniverseCoin[], wanted: string[]): number[] {
   const out: number[] = [];
   for (const w of wanted) {
-    const key = w.trim().toLowerCase();
-    const i = universe.findIndex((c) => c.id.toLowerCase() === key || (c.addr ?? "").toLowerCase() === key);
-    const j = i >= 0 ? i : universe.findIndex((c) => c.symbol.toLowerCase() === key);
+    const j = resolveCoin(universe, w);
     if (j >= 0 && !out.includes(j)) out.push(j);
   }
   return out;
@@ -153,6 +159,13 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
     (todayTop ? todayTop.has(i) : ds.universe[i]!.status !== "inactive"));
   const deaths = ds.universe.map((_, i) => deathOf(ds, i));
   const fixedIdx = opts.strategy === "fixed" ? resolveFixed(ds.universe, opts.fixed ?? []).filter(inUniverse) : [];
+  // Entry day per basket coin (first listed date wins when a coin is named twice); absent = from the start.
+  const fixedFromDay = new Map<number, number>();
+  (opts.fixed ?? []).forEach((w, k) => {
+    const j = resolveCoin(ds.universe, w);
+    const from = opts.fixedFrom?.[k];
+    if (j >= 0 && !fixedFromDay.has(j)) fixedFromDay.set(j, from ? dayIndex(ds.start, from) : -Infinity);
+  });
 
   const startDay = Math.max(0, opts.startDate ? dayIndex(ds.start, opts.startDate) : 0);
   const endDay = Math.min(ds.days - 1, opts.endDate ? dayIndex(ds.start, opts.endDate) : ds.days - 1);
@@ -238,7 +251,7 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
     const noPrice: number[] = [];
     let candidates: number[];
     if (opts.strategy === "fixed") {
-      candidates = fixedIdx;
+      candidates = fixedIdx.filter((i) => (fixedFromDay.get(i) ?? -Infinity) <= d);
     } else {
       const list = rankList(ds, opts.strategy, sunday);
       if (!list) {

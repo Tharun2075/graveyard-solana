@@ -6,6 +6,7 @@ import { Logo } from "./logo.tsx";
 import { Method } from "./method.tsx";
 import { ReplayPanel } from "./replay-panel.tsx";
 import { OwnRule } from "./own-rule.tsx";
+import { ShareCardButton } from "./share-card.tsx";
 import { WalletTop } from "./wallet-card.tsx";
 import { HeroLines } from "./hero-money.tsx";
 import { LeadRow, stamp } from "./lead-row.tsx";
@@ -204,6 +205,7 @@ export function App({ boot }: { boot: Boot }) {
           <Credit onchain />
           <div class="downloads">
             <a class="btn" href={csvHref} download={csvName}>Download this run (weekly CSV)</a>
+            <ShareCardButton view={view} runLabel={describe(view.opts)} mine={mine} fileName={csvName.replace(/\.csv$/, ".png")} />
             <a class="btn btn-quiet" href="/data/graveyard.csv" download="graveyard.csv">Download graveyard.csv ({count(d.deadListed)} dead coins)</a>
           </div>
 
