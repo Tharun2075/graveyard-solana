@@ -21,7 +21,7 @@ export const ALLOWED_METHODS = new Set(["getTokenAccountsByOwner", "getSignature
 /** getTransaction answers larger than this are refused (one parsed transaction is normally 5-60 KB). */
 export const MAX_TX_RESPONSE = 512 * 1024;
 /** The only options getTransaction may run with; client options are dropped, not merged. */
-export const TX_OPTIONS = { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" } as const;
+export const TX_OPTIONS = { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" } as const;
 export const MAX_BODY = 4096;
 const hits = new Map<string, { minute: number; n: number }>();
 

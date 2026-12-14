@@ -1,4 +1,4 @@
-// Read-only Solana JSON-RPC over plain fetch (3 methods). No signing method exists in this module.
+// Read-only Solana JSON-RPC over plain fetch (4 methods). No signing method exists in this module.
 // REUSE: raw fetch JSON-RPC instead of @solana/kit: three read calls do not justify a dependency in the browser bundle.
 
 /** Browser default: the site's read-only relay (functions/api/rpc.ts). Public RPCs refuse browser Origins (403). */
@@ -37,11 +37,35 @@ export interface RpcSignature {
   err?: unknown;
 }
 
+/** One pre/post token balance of a jsonParsed transaction. */
+export interface RpcTokenBalance {
+  accountIndex: number;
+  mint: string;
+  owner?: string;
+  uiTokenAmount: { amount: string; decimals: number };
+}
+
+/** getTransaction (jsonParsed), only the fields replay reads: when, did it fail, token balances before and after. */
+export interface RpcTransaction {
+  blockTime: number | null;
+  meta: { err: unknown; preTokenBalances?: RpcTokenBalance[]; postTokenBalances?: RpcTokenBalance[] } | null;
+}
+
+/** Keeps only the wallet's own token balances (what replay needs), so the cached sample stays small. */
+export function trimTransaction(tx: RpcTransaction | null, owner: string): RpcTransaction | null {
+  if (!tx) return null;
+  const keep = (list?: RpcTokenBalance[]) => (list ?? []).filter((b) => b.owner === owner)
+    .map((b) => ({ accountIndex: b.accountIndex, mint: b.mint, owner: b.owner, uiTokenAmount: { amount: b.uiTokenAmount.amount, decimals: b.uiTokenAmount.decimals } }));
+  return { blockTime: tx.blockTime, meta: tx.meta ? { err: tx.meta.err ?? null, preTokenBalances: keep(tx.meta.preTokenBalances), postTokenBalances: keep(tx.meta.postTokenBalances) } : null };
+}
+
 /** The read-only surface replay needs. Live RPC and the cached sample wallet both implement it. */
 export interface WalletRpc {
   readonly endpoint: string;
   getTokenAccountsByOwner(owner: string, programId: string): Promise<RpcTokenAccount[]>;
   getSignaturesForAddress(address: string, limit: number): Promise<RpcSignature[]>;
+  /** Parsed transaction, or null when the node no longer has it. Optional: older cached wallets lack it. */
+  getTransaction?(signature: string): Promise<RpcTransaction | null>;
 }
 
 /** HTTP-level refusal (403 / 429 / 503 relay not configured or upstream busy / other). `status` drives the cached fallback. */
@@ -130,6 +154,10 @@ export class HttpRpc implements WalletRpc {
   async getSignaturesForAddress(address: string, limit: number): Promise<RpcSignature[]> {
     return this.call<RpcSignature[]>("getSignaturesForAddress", [address, { limit, commitment: "confirmed" }]);
   }
+
+  async getTransaction(signature: string): Promise<RpcTransaction | null> {
+    return this.call<RpcTransaction | null>("getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
+  }
 }
 
 /** Cached RPC answers for one wallet (public/sample-wallet/wallet.json). */
@@ -146,6 +174,8 @@ export interface CachedWallet {
   /** Mint -> before (unix s, UTC day) -> [timestamp, close] pairs: the /api/token-ohlcv answers the live replay of this
    *  wallet would get, so the cached and live replays price the same coins (replay/fetch-sample-prices.ts). */
   ohlcv?: Record<string, Record<string, [number, number][]>>;
+  /** Signature -> getTransaction answer trimmed to the wallet's own token balances (replay/fetch-sample-txs.ts). */
+  transactions?: Record<string, RpcTransaction | null>;
 }
 
 /** Serves a CachedWallet through the WalletRpc surface, so live and cached replays share one code path. */
@@ -162,5 +192,10 @@ export class CachedRpc implements WalletRpc {
   }
   async getSignaturesForAddress(address: string, limit: number): Promise<RpcSignature[]> {
     return (this.cached.signatures[address] ?? []).slice(0, limit);
+  }
+  async getTransaction(signature: string): Promise<RpcTransaction | null> {
+    const t = this.cached.transactions;
+    if (!t || !(signature in t)) throw new Error(`transaction ${signature.slice(0, 8)}... not in the cached sample`);
+    return t[signature] ?? null;
   }
 }

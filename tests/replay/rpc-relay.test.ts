@@ -67,7 +67,7 @@ describe("/api/rpc relay", () => {
     expect(seen).toHaveLength(1);
     const sent = JSON.parse(String(seen[0]?.init?.body)) as { method: string; params: unknown[] };
     expect(sent.method).toBe("getTransaction");
-    expect(sent.params).toEqual([SIG, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]);
+    expect(sent.params).toEqual([SIG, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
   });
 
   it("refuses getTransaction with a bad signature, an address, extra params or no params", async () => {

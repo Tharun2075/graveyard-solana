@@ -8,10 +8,16 @@ import { isSolanaAddress } from "./base58.ts";
 import {
   CachedRpc, HttpRpc, RpcHttpError, TOKEN_2022_PROGRAM, TOKEN_PROGRAMS,
 } from "./rpc.ts";
-import type { CachedWallet, RpcTokenAccount, WalletRpc } from "./rpc.ts";
+import type { CachedWallet, RpcTokenAccount, RpcTransaction, WalletRpc } from "./rpc.ts";
+import { realAmountBacktest } from "./real-amounts.ts";
+import type { RealAmountBacktest } from "./real-amounts.ts";
+
+export type { RealAmountBacktest, RealCoin, Trade } from "./real-amounts.ts";
 
 export const DISCLAIMER = "Past performance, not investment advice.";
 export const MAX_SIGNATURES = 200;
+/** Live replays fetch at most this many transactions (newest first); older units enter as a labelled opening position. */
+export const MAX_TRANSACTIONS = 300;
 
 export class InvalidAddressError extends Error {
   readonly input: string;
@@ -23,7 +29,7 @@ export class InvalidAddressError extends Error {
 }
 
 export interface ReplayProgress {
-  stage: "token-accounts" | "signatures" | "prices" | "backtest";
+  stage: "token-accounts" | "signatures" | "transactions" | "prices" | "backtest";
   done: number;
   total: number;
 }
@@ -46,6 +52,8 @@ export interface ReplayOptions {
   ohlcv?: OhlcvFetcher;
   /** At most this many proxy lookups per replay. Default 25. */
   maxOhlcvMints?: number;
+  /** Transactions fetched for the real-amount replay (newest first). false = off. Default MAX_TRANSACTIONS live, all when cached. */
+  transactions?: boolean | number;
   costBps?: number;
   deathMode?: DeathMode;
   /** Clock for tests. */
@@ -117,7 +125,12 @@ export interface ReplayResult {
   /** Mints not in the dataset (not a Coingecko-listed Solana coin, or filtered out of the shipped dataset). */
   untracked: number;
   dead: (DeadCoin & { mint: string; firstSeen: string | null })[];
+  /** Equal weight from first-seen: the labelled fallback when real amounts are missing. */
   backtest: WalletBacktest | null;
+  /** The wallet's real buys and sells (amounts and dates from its transactions), or null when none could be read. */
+  real: RealAmountBacktest | null;
+  /** Which of the two the page leads with. */
+  basis: "real-amounts" | "equal-weight-fallback" | "none";
   notes: string[];
   disclaimer: string;
   dataVersion: number | string;
@@ -202,6 +215,7 @@ async function replayWith(
   // 3. v2: first-seen date per matched coin from its token accounts' signatures (oldest of <= limit).
   const limit = opts.signatures === false ? 0 : Math.min(MAX_SIGNATURES, typeof opts.signatures === "number" ? opts.signatures : MAX_SIGNATURES);
   const firstSeen = new Map<string, { ms: number; capped: boolean }>();
+  const sigsByMint = new Map<string, { sig: string; time: number }[]>();
   if (limit > 0 && matched.length > 0) {
     const jobs = matched.flatMap((h) => h.tokenAccounts.map((acct) => ({ mint: h.mint, acct })));
     let done = 0;
@@ -215,6 +229,9 @@ async function replayWith(
         notes.push(`Signature lookups stopped at ${e.message} after ${done} of ${jobs.length} token accounts; the rest enter at their first price day.`);
         break;
       }
+      const list = sigsByMint.get(job.mint) ?? [];
+      for (const s of sigs) list.push({ sig: s.signature, time: s.blockTime ?? 0 });
+      sigsByMint.set(job.mint, list);
       let oldest = Infinity;
       for (const s of sigs) if (s.blockTime != null && s.blockTime * 1000 < oldest) oldest = s.blockTime * 1000;
       if (Number.isFinite(oldest)) {
@@ -288,6 +305,47 @@ async function replayWith(
   const unpriced = touched.filter((t) => !t.priced).length;
   if (unpriced) notes.push(`${unpriced} touched coins have no price from their first-seen day on and are left out of the backtest (still listed above).`);
 
+  // 5a. Real amounts: the wallet's own balance changes per transaction (newest first, up to the limit).
+  let real: RealAmountBacktest | null = null;
+  const txLimit = opts.transactions === false ? 0
+    : typeof opts.transactions === "number" ? opts.transactions : cachedOn ? Infinity : MAX_TRANSACTIONS;
+  if (rpc.getTransaction && txLimit > 0 && sigsByMint.size > 0) {
+    const priced = new Set(rows.map((r) => r.t.mint));
+    const all = new Map<string, number>();
+    for (const [mint, list] of sigsByMint) if (priced.has(mint)) for (const s of list) all.set(s.sig, s.time);
+    const wanted = [...all].sort((a, b) => b[1] - a[1]).slice(0, txLimit).map(([sig]) => sig);
+    const txs = new Map<string, RpcTransaction | null>();
+    let missingTx = 0;
+    progress({ stage: "transactions", done: 0, total: wanted.length });
+    for (const sig of wanted) {
+      try {
+        txs.set(sig, await rpc.getTransaction(sig));
+      } catch (e) {
+        if (e instanceof RpcHttpError) {
+          notes.push(`Transaction lookups stopped at ${e.message} after ${txs.size} of ${wanted.length}; older units enter as an opening position.`);
+          break;
+        }
+        missingTx++; // one unreadable transaction: its units show up in the opening position instead
+      }
+      progress({ stage: "transactions", done: txs.size + missingTx, total: wanted.length });
+    }
+    if (missingTx) notes.push(`${missingTx} transactions could not be read; their units enter as an opening position.`);
+    if (wanted.length < all.size) notes.push(`Read the newest ${wanted.length} of ${all.size} transactions; units held before them enter as an opening position on the oldest day read.`);
+    const holdingByMint = new Map(holdings.map((h) => [h.mint, h] as const));
+    real = realAmountBacktest(ds, address, rows.map(({ t, row }) => {
+      const dead = deadById.get(t.id);
+      const sigs = (sigsByMint.get(t.mint) ?? []).map((s) => s.sig).filter((s) => txs.has(s));
+      return {
+        mint: t.mint, id: t.id, symbol: t.symbol, coinIndex: t.coinIndex, dead: t.dead,
+        deathDay: dead && dead.death_date !== "unknown" ? msToDay(ds.start, dateToMs(dead.death_date)) : null,
+        deathPrice: dead?.death_price ?? null,
+        balance: Number(holdingByMint.get(t.mint)?.uiAmount ?? "0"),
+        row, signatures: sigs,
+        capped: t.firstSeenBasis === "signatures-capped" || sigs.length < (sigsByMint.get(t.mint)?.length ?? 0),
+      };
+    }), txs, opts.deathMode);
+  }
+
   let backtest: WalletBacktest | null = null;
   if (rows.length > 0) {
     const sub = subDataset(ds, rows.map((r) => r.t.coinIndex), rows.map((r) => r.row));
@@ -318,7 +376,10 @@ async function replayWith(
   progress({ stage: "backtest", done: 1, total: 1 });
 
   if (!cachedOn) notes.push("Token accounts closed by the wallet are not returned by the RPC, so coins it fully exited and closed are missing.");
-  notes.push("Equal weight, rebalanced weekly (engine strategy \"fixed\"), each coin from the first Monday after it was first seen; delisted coins are sold at their death price on their death date.");
+  if (real) notes.push(...real.notes);
+  notes.push(real
+    ? "The equal-weight view (rebalanced weekly from each coin's first-seen Monday) is kept below as a cross-check only."
+    : "Fallback, not your real amounts: no transaction amounts could be read, so this is equal weight, rebalanced weekly (engine strategy \"fixed\"), each coin from the first Monday after it was first seen; delisted coins are sold at their death price on their death date.");
 
   const dead = touched.filter((t) => t.dead).map((t) => ({ ...deadById.get(t.id)!, mint: t.mint, firstSeen: t.firstSeen }));
   return {
@@ -336,6 +397,8 @@ async function replayWith(
     untracked,
     dead,
     backtest,
+    real,
+    basis: real ? "real-amounts" : backtest ? "equal-weight-fallback" : "none",
     notes,
     disclaimer: DISCLAIMER,
     dataVersion: ds.version.version,
