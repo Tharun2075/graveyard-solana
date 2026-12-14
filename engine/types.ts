@@ -189,6 +189,10 @@ export interface DeadCoin {
   death_price: number | null;
   death_reason: string | null;
   death_basis: string | null;
+  /** Error band on the inferred death date: earliest and latest plausible death day (from the dated death, the
+   * last CoinGecko price day and the last on-chain trade day, clipped to the dataset end), or null when unknown. */
+  death_earliest: string | null;
+  death_latest: string | null;
 }
 
 export interface CompareResult {

@@ -2,7 +2,7 @@
 // Rows come from public/data/graveyard-list.json, which precompute builds from graveyard.csv (the download).
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { Credit } from "./trust-box.tsx";
-import type { GraveRow } from "./messages.ts";
+import type { DeathBandSummary, GraveRow } from "./messages.ts";
 import type { DeadHeldEvent } from "./model.ts";
 import { count, date as fmtDate, pct, price, usd } from "./format.ts";
 
@@ -19,8 +19,17 @@ export function basisLabel(status: "d" | "z", basis: string): string {
 
 const PAGE = 25;
 
-export function Graveyard({ featured, counts, held, total }: {
+/** "2025-01-03 to 2026-12-04 (700 days)" for a row's death-date band, or null when the band is a single day. */
+/** "lo to hi (N days)" for a death-date error band, or null when it is a single day or unknown. */
+export function bandText(lo: string | null | undefined, hi: string | null | undefined): string | null {
+  if (!lo || !hi || lo === hi) return null;
+  const days = Math.round((Date.parse(hi) - Date.parse(lo)) / 86_400_000);
+  return `${lo} to ${hi} (${days} days)`;
+}
+
+export function Graveyard({ featured, counts, held, total, band }: {
   featured: GraveRow[];
+  band?: DeathBandSummary;
   counts: { delisted: number; statusOnly: number; zombies: number; noData: number };
   held: DeadHeldEvent[];
   total: number;
@@ -91,6 +100,14 @@ export function Graveyard({ featured, counts, held, total }: {
         their price history stays in the full-history line until the day they died. {count(counts.zombies)} are still listed but dead by
         the zombie rule (under $1,000 traded in 14 days and 95% below their high); they stay in both lines and are only labelled here.
       </p>
+      {band && (
+        <p class="band-note">
+          Death dates are inferred, so each has an error band: earliest = the dated death or the last CoinGecko price, latest = the
+          last on-chain trade (or price) day. {count(band.tight7)} of {count(band.banded)} dates are pinned within 7 days;{" "}
+          {count(band.wide90)} could be off by more than 90 days (mostly zombies that still trade on-chain); {count(band.oneSignal)} rest on
+          one signal only (no on-chain trade found), so their band is unchecked, not exact. Each row shows its band under the date.
+        </p>
+      )}
       <p class="held" role="status">
         {held.length === 0
           ? "In the run shown above, the portfolio never held a coin on the day it died: this strategy avoided the graveyard, it still lost."
@@ -128,7 +145,7 @@ export function Graveyard({ featured, counts, held, total }: {
               <tr key={r[0]}>
                 <td class="coin"><a class="coin-link" href={`https://www.coingecko.com/en/coins/${encodeURIComponent(r[0])}`} target="_blank" rel="noopener noreferrer">{r[2]}</a><span class="sym-inline">{r[1].toUpperCase()}</span></td>
                 <td class="col-sym mono">{r[1].toUpperCase()}</td>
-                <td class="mono nowrap">{r[5]}<span class={`basis-inline basis-${r[3] === "z" ? "z" : r[4]}`}>{basisLabel(r[3], r[4])}</span></td>
+                <td class="mono nowrap">{r[5]}{bandText(r[8], r[9]) && <span class="band-inline" title="Earliest to latest plausible death day">{bandText(r[8], r[9])}</span>}<span class={`basis-inline basis-${r[3] === "z" ? "z" : r[4]}`}>{basisLabel(r[3], r[4])}</span></td>
                 <td class={`col-basis basis-${r[3] === "z" ? "z" : r[4]}`}>{basisLabel(r[3], r[4])}</td>
                 <td class="num mono" title={r[7] != null ? `${pct(r[7], 1)} from its high in the window` : undefined}>{price(r[6])}</td>
                 <td class="col-link"><a href={`https://www.coingecko.com/en/coins/${encodeURIComponent(r[0])}`} target="_blank" rel="noopener noreferrer">CoinGecko</a></td>

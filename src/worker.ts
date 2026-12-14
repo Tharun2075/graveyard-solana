@@ -57,9 +57,17 @@ function shape(r: ReplayResult, note: string | null): ReplayView {
     mints: r.holdings.length,
     untracked: r.untracked,
     touched: r.touched.map((t) => ({ id: t.id, symbol: t.symbol, name: t.name ?? t.symbol, dead: t.dead, status: t.status,
-      deathDate: t.deathDate, deathReason: t.deathReason, firstSeen: t.firstSeen, zeroBalance: t.zeroBalance, priced: t.priced })),
+      deathDate: t.deathDate, deathReason: t.deathReason, deathEarliest: t.deathEarliest, deathLatest: t.deathLatest, firstSeen: t.firstSeen, zeroBalance: t.zeroBalance, priced: t.priced })),
     backtest: bt ? { startDate: bt.startDate, endDate: bt.endDate, coins: bt.coins, survivorCoins: bt.survivorCoins,
       survivorsReturn: bt.survivorsReturn, allReturn: bt.allReturn, gap: bt.gap } : null,
+    real: r.real ? {
+      startDate: r.real.startDate, endDate: r.real.endDate, coins: r.real.coins.length,
+      deadCoins: r.real.coins.filter((c) => c.dead).length,
+      buys: r.real.coins.reduce((s, c) => s + c.buys, 0), sells: r.real.coins.reduce((s, c) => s + c.sells, 0),
+      openingCoins: r.real.coins.filter((c) => c.openingUnits > 0).length,
+      survivors: r.real.survivors, all: r.real.all, gap: r.real.gap,
+    } : null,
+    basis: r.basis,
     notes: r.notes,
   };
 }

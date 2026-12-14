@@ -61,9 +61,39 @@ export function listDeadCoins(ds: Dataset): DeadCoin[] {
       death_price: death ? death.price : (c.death_price ?? null),
       death_reason: c.death_reason ?? (c.status === "inactive" ? "delisted" : null),
       death_basis: c.death_basis ?? null,
+      ...deathBand(ds, i, death ? death.day : null),
     });
   });
   return out;
+}
+
+/**
+ * Error band on a death date. The dated death is an inference, so the band spans every signal that bounds it:
+ * earliest = the dated death or the last CoinGecko price day, whichever is first;
+ * latest = the dated death, the last price day or the last on-chain trade day (clipped to the dataset end), whichever is last.
+ */
+export function deathBand(ds: Dataset, i: number, deathDay: number | null): { death_earliest: string | null; death_latest: string | null } {
+  const c = ds.universe[i]!;
+  const days: number[] = [];
+  if (deathDay !== null) days.push(Math.min(deathDay, ds.days - 1));
+  if (ds.lastDay[i]! >= 0) days.push(ds.lastDay[i]!);
+  const late = [...days];
+  if (c.onchain_last_date) {
+    const d = dayIndex(ds.start, c.onchain_last_date);
+    if (Number.isFinite(d) && d >= 0) late.push(Math.min(d, ds.days - 1));
+  }
+  if (days.length === 0) return { death_earliest: null, death_latest: null };
+  return { death_earliest: dayToDate(ds.start, Math.min(...days)), death_latest: dayToDate(ds.start, Math.max(...late)) };
+}
+
+/** Width in days of each known death band, and their median. */
+export function deathBandSummary(dead: DeadCoin[]): { banded: number; medianDays: number | null; wideOver90: number } {
+  const w = dead
+    .filter((d) => d.death_earliest && d.death_latest)
+    .map((d) => (Date.parse(d.death_latest!) - Date.parse(d.death_earliest!)) / 86_400_000)
+    .sort((a, b) => a - b);
+  const medianDays = w.length ? (w.length % 2 ? w[(w.length - 1) / 2]! : (w[w.length / 2 - 1]! + w[w.length / 2]!) / 2) : null;
+  return { banded: w.length, medianDays, wideOver90: w.filter((x) => x > 90).length };
 }
 
 interface Death { day: number; price: number; forcedExit: boolean }

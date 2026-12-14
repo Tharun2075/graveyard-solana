@@ -269,7 +269,7 @@ export function App({ boot }: { boot: Boot }) {
 
         <OwnRule engine={engine} grid={boot.grid} start={d.window.start} end={d.window.end} />
 
-        <Graveyard featured={boot.featured} total={d.deadListed}
+        <Graveyard featured={boot.featured} total={d.deadListed} band={d.deathBand}
           counts={{ delisted: d.counts.dead_delisted, statusOnly: d.counts.death_basis.status_only, zombies: d.counts.dead_zombie_listed, noData: d.delistedNoData }}
           held={view.deadEvents} />
 

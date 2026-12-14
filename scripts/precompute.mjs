@@ -8,7 +8,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadDataset } from "../engine/index.ts";
+import { deathBand, loadDataset } from "../engine/index.ts";
+import { dayIndex } from "../engine/dates.ts";
 import { computeView, DEFAULT_OPTS, roundSeries } from "../src/model.ts";
 import { trustFrom } from "../src/trust-data.ts";
 import { parseCsv } from "../src/csvparse.ts";
@@ -54,7 +55,15 @@ const rows = parseCsv(csvText.split("\n").filter((l) => !l.startsWith("#")).join
 const header = rows.shift();
 const col = Object.fromEntries(header.map((h, k) => [h, k]));
 const byId = new Map(raw.universe.map((c) => [c.id, c]));
+const indexById = new Map(ds.universe.map((c, i) => [c.id, i]));
 const num = (s) => (s === "" || s == null ? null : Number(s));
+// Error band on each inferred death date (engine deathBand): earliest and latest plausible death day.
+const band = (id, date) => {
+  const i = indexById.get(id);
+  if (i === undefined) return [null, null];
+  const b = deathBand(ds, i, date ? dayIndex(ds.start, date) : null);
+  return [b.death_earliest, b.death_latest];
+};
 const list = rows.filter((r) => r.length > 1).map((r) => {
   const id = r[col.id];
   const u = byId.get(id);
@@ -67,13 +76,25 @@ const list = rows.filter((r) => r.length > 1).map((r) => {
     r[col.death_date],
     num(r[col.death_price]),
     num(r[col.drawdown]),
+    ...band(id, r[col.death_date]),
   ];
 });
 list.sort((a, b) => (a[5] < b[5] ? 1 : a[5] > b[5] ? -1 : 0));
 writeFileSync(join(dir, "graveyard-list.json"), JSON.stringify({
-  columns: ["id", "symbol", "name", "status", "basis", "death_date", "last_price", "drawdown"],
+  columns: ["id", "symbol", "name", "status", "basis", "death_date", "last_price", "drawdown", "death_earliest", "death_latest"],
   rows: list,
 }));
+
+// Band summary shown next to the dead-coin counts: how many dates have a band, the median width, and how many are
+// tight (<= 7 days) or wide (> 90 days: mostly zombies that still trade on-chain long after CoinGecko's last price).
+// oneSignal: no on-chain trade date and the dated death equals the last price day, so a 0-day band means "unchecked", not "exact".
+function bandSummary(rows) {
+  const banded = rows.filter((r) => r[8] && r[9]);
+  const oneSignal = banded.filter((r) => r[8] === r[9] && !byId.get(r[0])?.onchain_last_date).length;
+  const w = banded.map((r) => (Date.parse(r[9]) - Date.parse(r[8])) / 86_400_000).sort((a, b) => a - b);
+  const mid = w.length ? (w.length % 2 ? w[(w.length - 1) / 2] : (w[w.length / 2 - 1] + w[w.length / 2]) / 2) : null;
+  return { banded: w.length, oneSignal, medianDays: mid, tight7: w.filter((x) => x <= 7).length, wide90: w.filter((x) => x > 90).length };
+}
 
 const v = raw.version;
 const out = {
@@ -84,6 +105,7 @@ const out = {
     lastSunday: Object.keys(raw.ranks).sort().at(-1) ?? null,
     deadListed: list.length,
     delistedNoData: raw.universe.filter((c) => c.status === "inactive" && !c.death_date).length,
+    deathBand: bandSummary(list),
   },
   grid,
   view: { ...view, lines: { today: roundSeries(view.lines.today), pit: roundSeries(view.lines.pit), full: roundSeries(view.lines.full) } },

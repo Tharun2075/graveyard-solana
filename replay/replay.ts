@@ -81,6 +81,9 @@ export interface TouchedCoin {
   dead: boolean;
   deathDate: string | null;
   deathReason: string | null;
+  /** Error band on the death date (engine deathBand): earliest and latest plausible day, or null. */
+  deathEarliest: string | null;
+  deathLatest: string | null;
   zeroBalance: boolean;
   /** UTC date of the oldest signature seen on the coin's token account(s), or null. */
   firstSeen: string | null;
@@ -254,7 +257,8 @@ async function replayWith(
     return {
       mint: h.mint, coinIndex: i, id: c.id, symbol: c.symbol, name: c.name, status: c.status,
       dead: Boolean(dead), deathDate: dead && dead.death_date !== "unknown" ? dead.death_date : null,
-      deathReason: dead?.death_reason ?? null, zeroBalance: h.zeroBalance,
+      deathReason: dead?.death_reason ?? null, deathEarliest: dead?.death_earliest ?? null, deathLatest: dead?.death_latest ?? null,
+      zeroBalance: h.zeroBalance,
       firstSeen: fs ? dayToDate("1970-01-01", Math.floor(fs.ms / 86_400_000)) : null,
       firstSeenBasis: basis, priced: false, pricedBy: "none",
     };

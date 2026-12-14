@@ -238,6 +238,8 @@ th.num, td.num { text-align: right; }
 .chip .num { font-size: 0.8rem; opacity: 0.85; }
 .table-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 0.875rem; }
 .table-foot span { flex: 1 1 auto; }
+.band-note { max-width: 80ch; color: var(--muted); font-size: 0.875rem; }
+.band-inline { display: block; font: 400 0.75rem var(--sans); color: var(--muted); white-space: normal; }
 .held { padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; max-width: 80ch; }
 .basis-key { display: grid; gap: 10px 28px; margin: 24px 0 0; grid-template-columns: minmax(0, 1fr); font-size: 0.875rem; }
 @media (min-width: 760px) { .basis-key { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

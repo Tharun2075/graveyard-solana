@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { EngineClient } from "./client.ts";
 import type { ReplayView } from "./messages.ts";
 import { DISCLAIMER } from "./model.ts";
-import { count, date as fmtDate, pct, pp, shortAddr } from "./format.ts";
+import { count, date as fmtDate, pct, pp, shortAddr, usd } from "./format.ts";
+import { bandText } from "./graveyard.tsx";
 import { WalletConnect } from "./wallet-connect.tsx";
 import { Credit } from "./trust-box.tsx";
 import { walletCounts } from "./wallet-counts.ts";
@@ -15,6 +16,7 @@ export const SAMPLE_ADDRESS = "2KnennQUxYdHL79LEBzEpJTGUUY45WF1wjNkkWRYvixJ";
 const STAGES: Record<string, string> = {
   "token-accounts": "Reading token accounts",
   signatures: "Reading recent transactions",
+  transactions: "Reading transaction amounts",
   prices: "Fetching prices",
   backtest: "Running the backtest",
 };
@@ -62,6 +64,7 @@ export function ReplayPanel({ engine, onResult }: { engine: EngineClient; onResu
   };
 
   const bt = res?.backtest ?? null;
+  const real = res?.basis === "real-amounts" ? res.real : null;
   const dead = res?.touched.filter((t) => t.dead) ?? [];
   const wc = res ? walletCounts(res) : null;
 
@@ -70,7 +73,8 @@ export function ReplayPanel({ engine, onResult }: { engine: EngineClient; onResu
       <h2>Replay a wallet</h2>
       <p class="lede">
         Paste any Solana wallet address, or connect your wallet to fill it in. The page reads which coins it ever held from Solana through this site's read-only relay
-        (two read methods only, no signing), then backtests those coins twice: once with only the ones still listed today, once with the dead ones kept.
+        (read methods only, no signing), rebuilds its real buys and sells from the token amounts in its own transactions, then values them twice:
+        once with only the coins still listed today, once with the dead ones kept.
         Read-only: the page sees only the public address and never asks for a signature.
       </p>
       <form class="replay-form" onSubmit={submit}>
@@ -101,8 +105,25 @@ export function ReplayPanel({ engine, onResult }: { engine: EngineClient; onResu
               <div><dt>Still listed and alive</dt><dd class="num">{count(wc!.alive)}</dd></div>
               <div><dt>Not in our CoinGecko Solana list</dt><dd class="num">{count(res.untracked)}</dd></div>
             </dl>
+            {real && (
+              <div class="replay-real" data-testid="replay-real">
+                <p class="replay-result">
+                  <b>Your real amounts.</b> {count(real.buys)} buys and {count(real.sells)} sells in {count(real.coins)} coins, {fmtDate(real.startDate)} to {fmtDate(real.endDate)},
+                  each valued at the CoinGecko close of its day. Only the {count(real.survivors.coins)} coins still listed:{" "}
+                  <b class="num">{real.survivors.ret === null ? "n/a" : pct(real.survivors.ret)}</b>; with the {count(real.deadCoins)} dead ones kept:{" "}
+                  <b class="num">{real.all.ret === null ? "n/a" : pct(real.all.ret)}</b>.{real.gap !== null && <> Gap <b class="num">{pp(real.gap)}</b>.</>}
+                </p>
+                <dl class="facts">
+                  <div><dt>Bought (all coins)</dt><dd class="num">{usd(real.all.cost)}</dd></div>
+                  <div><dt>Sold</dt><dd class="num">{usd(real.all.proceeds)}</dd></div>
+                  <div><dt>Still held, value</dt><dd class="num">{usd(real.all.endValue)}</dd></div>
+                  <div><dt>Dead coins: bought</dt><dd class="num">{usd(real.all.cost - real.survivors.cost)}</dd></div>
+                </dl>
+              </div>
+            )}
             {bt ? (
-              <p class="replay-result">
+              <p class="replay-result" data-testid="replay-equal">
+                <b>{real ? "Cross-check, equal weight (not your real amounts)." : "Fallback, equal weight (your real amounts could not be read)."}</b>{" "}
                 Equal weight in each coin from the week it first appeared in the wallet, rebalanced weekly, {fmtDate(bt.startDate)} to {fmtDate(bt.endDate)}:
                 only the {bt.survivorCoins} still listed ({wc!.zombies} of them zombies, kept in both lines) <b class="num">{pct(bt.survivorsReturn)}</b>; all {bt.coins} with the {bt.coins - bt.survivorCoins} delisted ones kept{" "}
                 <b class="num">{pct(bt.allReturn)}</b>. Gap <b class="num">{pp(bt.gap)}</b>.
@@ -118,6 +139,7 @@ export function ReplayPanel({ engine, onResult }: { engine: EngineClient; onResu
                     <li key={t.id}>
                       <a href={`https://www.coingecko.com/en/coins/${encodeURIComponent(t.id)}`} target="_blank" rel="noopener noreferrer">{t.name}</a>{" "}
                       <span class="mono">{t.symbol.toUpperCase()}</span>, {t.status === "inactive" ? "delisted" : "zombie"} on {fmtDate(t.deathDate)}
+                      {bandText(t.deathEarliest, t.deathLatest) && <span class="band-inline">plausible death {bandText(t.deathEarliest, t.deathLatest)}</span>}
                     </li>
                   ))}
                 </ul>

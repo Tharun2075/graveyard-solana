@@ -8,7 +8,7 @@ export type WorkerIn =
 
 export interface ReplayCoin {
   id: string; symbol: string; name: string; dead: boolean; status: "active" | "inactive";
-  deathDate: string | null; deathReason: string | null; firstSeen: string | null; zeroBalance: boolean; priced: boolean;
+  deathDate: string | null; deathReason: string | null; deathEarliest: string | null; deathLatest: string | null; firstSeen: string | null; zeroBalance: boolean; priced: boolean;
 }
 
 export interface ReplayView {
@@ -23,7 +23,18 @@ export interface ReplayView {
   untracked: number;
   touched: ReplayCoin[];
   backtest: { startDate: string; endDate: string; coins: number; survivorCoins: number; survivorsReturn: number; allReturn: number; gap: number } | null;
+  /** Real buys and sells from the wallet's transactions (replay/real-amounts.ts), or null. */
+  real: RealReplayView | null;
+  /** Which numbers lead: the wallet's real amounts, or equal weight as a labelled fallback. */
+  basis: "real-amounts" | "equal-weight-fallback" | "none";
   notes: string[];
+}
+
+export interface RealSide { coins: number; cost: number; proceeds: number; endValue: number; ret: number | null }
+
+export interface RealReplayView {
+  startDate: string; endDate: string; coins: number; deadCoins: number; buys: number; sells: number;
+  openingCoins: number; survivors: RealSide; all: RealSide; gap: number | null;
 }
 
 export type WorkerOut =
@@ -36,7 +47,11 @@ export type WorkerOut =
 
 /** One row of public/data/graveyard-list.json: id, symbol, name, status (d = delisted, z = still-listed zombie),
  * death basis, death date, last price (USD), drawdown from the window high (fraction). */
-export type GraveRow = [string, string, string, "d" | "z", string, string, number | null, number | null];
+/** [id, symbol, name, status, basis, death_date, last_price, drawdown, death_earliest, death_latest] */
+export type GraveRow = [string, string, string, "d" | "z", string, string, number | null, number | null, (string | null)?, (string | null)?];
+
+/** Error band on the inferred death dates (scripts/precompute.mjs bandSummary). */
+export interface DeathBandSummary { banded: number; oneSignal: number; medianDays: number | null; tight7: number; wide90: number }
 
 export interface DataInfo {
   version: number;
@@ -54,6 +69,7 @@ export interface DataInfo {
   lastSunday: string | null;
   deadListed: number;
   delistedNoData: number;
+  deathBand?: DeathBandSummary;
 }
 
 /** public/data/view-default.json, written by scripts/precompute.mjs. */
