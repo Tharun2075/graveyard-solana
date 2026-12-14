@@ -234,11 +234,22 @@ describe("committed sample wallet", () => {
     expect(misses).toEqual([]);
     expect(r.touched.filter((t) => t.pricedBy === "dataset+ohlcv").length).toBe(Object.keys(sample.ohlcv!).length);
   });
+  it("replays cold with the wallet's real amounts: buys and sells from its own transactions, no fallback", async () => {
+    const pub = (p: string) => JSON.parse(readFileSync(join(ROOT, "public", p), "utf8"));
+    const real = loadDataset({ version: pub("data/version.json"), universe: pub("data/universe.json"), ranks: pub("data/ranks.json"), prices: pub("data/prices.json"), longtail: pub("data/longtail.json") });
+    const r = await replayWallet(sample.address, real, { rpc: new CachedRpc(sample), ohlcv: cachedOhlcv(sample)! });
+    expect(r.basis).toBe("real-amounts");
+    const coins = r.real!.coins;
+    expect(coins.reduce((s, c) => s + c.buys, 0)).toBeGreaterThan(0);
+    expect(coins.reduce((s, c) => s + c.sells, 0)).toBeGreaterThan(0);
+    expect(r.real!.all.ret).not.toBeNull();
+    expect(r.real!.survivors.ret).not.toBeNull();
+  });
 });
 
 describe("read-only: no signing anywhere", () => {
   it("replay/ and functions/ contain no signMessage / signTransaction", () => {
-    const files = ["replay/index.ts", "replay/replay.ts", "replay/rpc.ts", "replay/base58.ts", "replay/fetch-sample.ts", "replay/fetch-sample-prices.ts", "functions/api/token-ohlcv.ts"];
+    const files = ["replay/index.ts", "replay/replay.ts", "replay/rpc.ts", "replay/base58.ts", "replay/fetch-sample.ts", "replay/fetch-sample-prices.ts", "replay/fetch-sample-txs.ts", "replay/real-amounts.ts", "functions/api/rpc.ts", "functions/api/token-ohlcv.ts"];
     for (const f of files) expect(readFileSync(join(ROOT, f), "utf8"), f).not.toMatch(/sign(Message|Transaction|AllTransactions|AndSendTransaction)/);
   });
 });

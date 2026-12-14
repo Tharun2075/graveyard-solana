@@ -111,7 +111,7 @@ export function ReplayPanel({ engine, onResult }: { engine: EngineClient; onResu
                   <b>Your real amounts.</b> {count(real.buys)} buys and {count(real.sells)} sells in {count(real.coins)} coins, {fmtDate(real.startDate)} to {fmtDate(real.endDate)},
                   each valued at the CoinGecko close of its day. Only the {count(real.survivors.coins)} coins still listed:{" "}
                   <b class="num">{real.survivors.ret === null ? "n/a" : pct(real.survivors.ret)}</b>; with the {count(real.deadCoins)} dead ones kept:{" "}
-                  <b class="num">{real.all.ret === null ? "n/a" : pct(real.all.ret)}</b>.{real.gap !== null && <> Gap <b class="num">{pp(real.gap)}</b>.</>}
+                  <b class="num">{real.all.ret === null ? "n/a" : pct(real.all.ret)}</b>.{real.gap !== null && <> Gap <b class="num">{pp(real.gap)}</b>{real.gap > 0 ? " (this wallet sold most dead coins before they died, so keeping them helps)" : ""}.</>}
                 </p>
                 <dl class="facts">
                   <div><dt>Bought (all coins)</dt><dd class="num">{usd(real.all.cost)}</dd></div>
