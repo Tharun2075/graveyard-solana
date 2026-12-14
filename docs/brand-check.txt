@@ -1,1 +1,79 @@
-brand-check: PASS graveyard-solana-backtester v1 (71 files, 3 colour literals, 0.16s)
+# Brand check, 2026-12-14T18:22Z. Lock: BRAND.lock (palette + type). Rerun: brand-check . ; python3 docs/imgcheck.py BRAND.lock name=image.png ...
+
+## 1. Code: every colour literal in the repo vs BRAND.lock (brand-check, exit 0)
+brand-check: PASS graveyard-solana-backtester v1 (73 files, 3 colour literals, 0.17s)
+
+## 2. Images: dominant colour clusters (>=1% of area) vs BRAND.lock, CIE76 dE<=10 counts as on-lock (docs/imgcheck.py)
+## PASS = off-lock clusters cover under 5% of the image. Anti-aliased text edges make up most of the rest.
+app-mobile-390: PASS  96% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 1
+    #F7F5EF 44.6% -> light.bg #F7F5EF dE= 0.0
+    #FDFBF7 31.0% -> light.surface #FDFBF7 dE= 0.0
+    #DBD7D0  2.2% -> light.line #D9D3C8 dE= 2.6
+    #716763  2.0% -> light.muted #5A4A44 dE=12.0  OFF-LOCK
+    #151310  1.9% -> light.ink #14120F dE= 0.4
+    #F8F6F0  1.9% -> light.bg #F7F5EF dE= 0.3
+    #4C423F  1.8% -> light.muted #5A4A44 dE= 5.2
+    #98928D  1.8% -> dark.muted #A89F94 dE= 6.1
+    #BFBAB5  1.7% -> light.line #D9D3C8 dE= 9.5
+    #E8E4DE  1.7% -> dark.ink #F2EEE6 dE= 3.6
+    #F3F0EB  1.6% -> dark.ink #F2EEE6 dE= 1.7
+    #FFFFFD  1.5% -> light.surface #FDFBF7 dE= 1.8
+    #FFFDF9  1.5% -> light.surface #FDFBF7 dE= 0.7
+    #FEFCF7  1.5% -> light.surface #FDFBF7 dE= 0.6
+    #F9F7F2  1.0% -> light.bg #F7F5EF dE= 0.9
+app-desktop-1440: PASS  95% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 1
+    #F7F5EF 65.4% -> light.bg #F7F5EF dE= 0.0
+    #FDFBF7 13.2% -> light.surface #FDFBF7 dE= 0.0
+    #F8F6F0  2.1% -> light.bg #F7F5EF dE= 0.3
+    #77706C  2.0% -> chart[4] #5A6B7A dE=14.8  OFF-LOCK
+    #E5E1DB  1.9% -> dark.ink #F2EEE6 dE= 4.6
+    #958E89  1.8% -> dark.muted #A89F94 dE= 7.3
+    #EDE8E3  1.7% -> dark.ink #F2EEE6 dE= 2.5
+    #FFFEFB  1.7% -> light.surface #FDFBF7 dE= 1.2
+    #B3ADA9  1.6% -> dark.muted #A89F94 dE= 6.6
+    #D0CCC7  1.5% -> light.line #D9D3C8 dE= 4.1
+    #F2F0EA  1.4% -> dark.ink #F2EEE6 dE= 1.4
+    #3E3835  1.3% -> dark.line #332E29 dE= 4.9
+    #F9F7F2  1.3% -> light.bg #F7F5EF dE= 0.9
+readme-header: PASS  94% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 1
+    #F7F5EF 71.5% -> light.bg #F7F5EF dE= 0.0
+    #FDFBF7  9.1% -> light.surface #FDFBF7 dE= 0.0
+    #E7E2DC  2.1% -> dark.ink #F2EEE6 dE= 4.2
+    #7F7773  1.9% -> chart[2] #8C8A99 dE=13.4  OFF-LOCK
+    #F8F6F0  1.9% -> light.bg #F7F5EF dE= 0.3
+    #9E9692  1.6% -> dark.muted #A89F94 dE= 5.1
+    #BBB5B1  1.5% -> dark.muted #A89F94 dE= 9.1
+    #F4F2EC  1.4% -> light.bg #F7F5EF dE= 1.0
+    #EEE9E5  1.3% -> dark.ink #F2EEE6 dE= 2.6
+    #D7D3CE  1.2% -> light.line #D9D3C8 dE= 3.2
+    #504745  1.2% -> light.muted #5A4A44 dE= 4.6
+    #FFFFFC  1.1% -> light.surface #FDFBF7 dE= 1.5
+earn-entry: PASS  91% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 2
+    #FFFFFF 78.3% -> light.surface #FDFBF7 dE= 2.5
+    #7D8695  1.5% -> chart[2] #8C8A99 dE= 4.7
+    #E8ECF0  1.4% -> light.tint #F0E6E8 dE= 5.2
+    #D1D5DB  1.4% -> light.tint #F0E6E8 dE= 8.8
+    #C1C6CE  1.3% -> light.line #D9D3C8 dE=11.9  OFF-LOCK
+    #E0E2E6  1.3% -> light.tint #F0E6E8 dE= 4.9
+    #AFB6C1  1.2% -> dark.muted #A89F94 dE=15.5  OFF-LOCK
+    #647082  1.1% -> chart[4] #5A6B7A dE= 3.6
+    #F1F5F9  1.1% -> light.surface #FDFBF7 dE= 5.1
+    #ECF0F5  1.1% -> light.tint #F0E6E8 dE= 5.8
+    #8C96A4  1.1% -> chart[2] #8C8A99 dE= 5.8
+    #FEFEFE  1.1% -> light.surface #FDFBF7 dE= 2.4
+    #F1F2F4  1.0% -> light.bg #F7F5EF dE= 4.3
+
+## 3. Demo video (youtu.be/csVjrHLjKvA), 10 frames across 2:57
+video-t2s: PASS  97% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 1
+video-t15s: DRIFT  36% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 5
+video-t30s: DRIFT  51% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 5
+video-t45s: DRIFT  59% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 3
+video-t75s: DRIFT  28% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 4
+video-t90s: DRIFT  22% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 7
+video-t120s: PASS  95% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 1
+video-t140s: PASS  92% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 1
+video-t165s: PASS  95% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 1
+video-t175s: PASS  95% of area within dE<=10 of a BRAND.lock colour; off-lock clusters >=1%: 0
+## The DRIFT frames (0:15-1:30) are callout moments: a black dimming layer sits over the app (lock bg #F7F5EF x ~0.43 = #6A6967; measured cluster #696763), so the off-lock pixels are lock colours darkened, not a new hue. Frames outside callouts pass.
+
+## 4. Earn entry: the form is Superteam Earn's own UI (its indigo button is theirs); only the text and links are ours.

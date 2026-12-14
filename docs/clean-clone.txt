@@ -1,0 +1,25 @@
+# Clean-clone check: a fresh clone of the public repo, no .env, no API keys.
+# Script: clone -> npm ci -> make test -> npm run build -> make demo (probe, then stop) -> pipeline tests -> leakcheck.
+date_utc=2026-12-14T18:20:25Z node=v26.15.0 npm=11.21.3 os=Darwin arm64
+
+$ git clone --depth 1 https://github.com/Tharun2075/graveyard-solana.git graveyard-clean
+  exit=0 time=2s
+  commit=f0c5f9a
+$ npm ci
+  exit=0 time=8s
+$ make test
+  exit=0 time=2s
+   Test Files  16 passed (16)
+        Tests  103 passed (103)
+$ npm run build
+  exit=0 time=1s
+$ make demo PORT=8799        (no .env, no keys)
+  GET /                  -> 200 after 11s
+  GET /data/version.json -> 200
+  GET /api/rpc           -> 405 (expected: the relay only accepts POST)
+  demo_up=1; the server was then stopped by the script (SIGTERM, so make reports 143; that exit is our stop, not a failure)
+$ make test-pipeline         (python3 -m pytest tests/pipeline -q)
+  exit=0  7 passed in 1.16s
+$ make leakcheck
+  exit=0  ok
+The clone was deleted after the run.
