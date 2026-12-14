@@ -3,7 +3,7 @@
 // Cloudflare egress, so the browser asks this Function, which forwards to a keyed RPC URL held in env.SOLANA_RPC_URL.
 // Only the two read methods replay/rpc.ts uses are forwarded; no batch, no send/simulate/request method, body <= 4 KB.
 // The upstream URL can carry a key: it is never logged, echoed or put in any response.
-import { isSolanaAddress } from "../../replay/base58.ts";
+import { isSolanaAddress, isSolanaSignature } from "../../replay/base58.ts";
 import { json } from "./token-ohlcv.ts";
 
 export interface Env {
@@ -17,7 +17,11 @@ export interface Deps {
   now?: () => number;
 }
 
-export const ALLOWED_METHODS = new Set(["getTokenAccountsByOwner", "getSignaturesForAddress"]);
+export const ALLOWED_METHODS = new Set(["getTokenAccountsByOwner", "getSignaturesForAddress", "getTransaction"]);
+/** getTransaction answers larger than this are refused (one parsed transaction is normally 5-60 KB). */
+export const MAX_TX_RESPONSE = 512 * 1024;
+/** The only options getTransaction may run with; client options are dropped, not merged. */
+export const TX_OPTIONS = { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" } as const;
 export const MAX_BODY = 4096;
 const hits = new Map<string, { minute: number; n: number }>();
 
@@ -48,8 +52,18 @@ export async function handleRpc(request: Request, env: Env, deps: Deps): Promise
   if (typeof req.method !== "string" || !ALLOWED_METHODS.has(req.method)) {
     return rpcError(400, req.id, -32601, `method not allowed; allowed: ${[...ALLOWED_METHODS].join(", ")}`);
   }
-  if (!Array.isArray(req.params) || req.params.length < 1 || req.params.length > 3 || !isSolanaAddress(String(req.params[0]))) {
-    return rpcError(400, req.id, -32602, "params must start with a Solana address");
+  let params: unknown[];
+  if (req.method === "getTransaction") {
+    // One signature per request, read-only, always jsonParsed: the client cannot pick another encoding or commitment.
+    if (!Array.isArray(req.params) || req.params.length < 1 || req.params.length > 2 || !isSolanaSignature(req.params[0])) {
+      return rpcError(400, req.id, -32602, "getTransaction takes one transaction signature (base58, 64 bytes)");
+    }
+    params = [req.params[0], { ...TX_OPTIONS }];
+  } else {
+    if (!Array.isArray(req.params) || req.params.length < 1 || req.params.length > 3 || !isSolanaAddress(String(req.params[0]))) {
+      return rpcError(400, req.id, -32602, "params must start with a Solana address");
+    }
+    params = req.params;
   }
 
   const ip = request.headers.get("cf-connecting-ip") ?? "local";
@@ -64,7 +78,7 @@ export async function handleRpc(request: Request, env: Env, deps: Deps): Promise
   if (!upstreamUrl) return rpcError(503, req.id, -32603, "Solana RPC relay not configured on this server");
 
   // Rebuilt body: only the four JSON-RPC fields go upstream, with content-type and nothing from the client's headers.
-  const forward = JSON.stringify({ jsonrpc: "2.0", id: req.id ?? null, method: req.method, params: req.params });
+  const forward = JSON.stringify({ jsonrpc: "2.0", id: req.id ?? null, method: req.method, params });
   let upstream: Response;
   try {
     upstream = await deps.fetch(upstreamUrl, { method: "POST", headers: { "content-type": "application/json" }, body: forward });
@@ -77,7 +91,11 @@ export async function handleRpc(request: Request, env: Env, deps: Deps): Promise
   if (!upstream.ok) return rpcError(502, req.id, -32603, `Solana RPC answered HTTP ${upstream.status}`);
   let out: { result?: unknown; error?: { code?: unknown; message?: unknown } };
   try {
-    out = await upstream.json();
+    const raw = await upstream.text();
+    if (req.method === "getTransaction" && raw.length > MAX_TX_RESPONSE) {
+      return rpcError(413, req.id, -32603, `transaction answer over ${MAX_TX_RESPONSE} bytes, refused`);
+    }
+    out = JSON.parse(raw);
   } catch {
     return rpcError(502, req.id, -32603, "Solana RPC sent invalid JSON");
   }

@@ -1,6 +1,6 @@
 // Pages Function /api/rpc: read-only allowlist, no batch, 4 KB cap, POST only, env URL never echoed, no client headers upstream.
 import { describe, expect, it } from "vitest";
-import { MAX_BODY, handleRpc } from "../../functions/api/rpc.ts";
+import { MAX_BODY, MAX_TX_RESPONSE, handleRpc } from "../../functions/api/rpc.ts";
 import type { Deps } from "../../functions/api/rpc.ts";
 import { HttpRpc, RpcHttpError } from "../../replay/rpc.ts";
 
@@ -26,6 +26,8 @@ function post(body: unknown, headers: Record<string, string> = {}): Request {
   });
 }
 
+// a real-shaped signature: 64 bytes in base58
+const SIG = "5".repeat(87) + "1";
 const call = (method: string, params: unknown[] = [WALLET, { programId: TOKEN }, { encoding: "jsonParsed" }]) => ({ jsonrpc: "2.0", id: 7, method, params });
 
 async function noLeak(res: Response) {
@@ -58,7 +60,44 @@ describe("/api/rpc relay", () => {
     expect(seen).toHaveLength(1);
   });
 
-  for (const m of ["sendTransaction", "simulateTransaction", "requestAirdrop", "getAccountInfo", "getBalance", "sendRawTransaction"]) {
+  it("forwards getTransaction with the server's fixed options only (jsonParsed, v0, confirmed)", async () => {
+    const { d, seen } = deps(() => Response.json({ jsonrpc: "2.0", id: 7, result: { blockTime: 1, meta: {} } }));
+    const res = await handleRpc(post(call("getTransaction", [SIG, { encoding: "base64", commitment: "processed", maxSupportedTransactionVersion: 9, extra: 1 }])), env, d);
+    expect(res.status).toBe(200);
+    expect(seen).toHaveLength(1);
+    const sent = JSON.parse(String(seen[0]?.init?.body)) as { method: string; params: unknown[] };
+    expect(sent.method).toBe("getTransaction");
+    expect(sent.params).toEqual([SIG, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]);
+  });
+
+  it("refuses getTransaction with a bad signature, an address, extra params or no params", async () => {
+    for (const params of [["not-a-signature"], [WALLET], [SIG + "0"], [SIG.replace("5", "0")], [SIG, {}, {}], [], [123]]) {
+      const { d, seen } = deps();
+      const res = await handleRpc(post(call("getTransaction", params)), env, d);
+      expect(res.status).toBe(400);
+      expect(((await res.json()) as { error: { code: number } }).error.code).toBe(-32602);
+      expect(seen).toHaveLength(0);
+    }
+  });
+
+  it("refuses a getTransaction answer over the response cap", async () => {
+    const big = "x".repeat(MAX_TX_RESPONSE + 10);
+    const { d } = deps(() => new Response(JSON.stringify({ jsonrpc: "2.0", id: 7, result: { pad: big } }), { headers: { "content-type": "application/json" } }));
+    const res = await handleRpc(post(call("getTransaction", [SIG])), env, d);
+    expect(res.status).toBe(413);
+    await noLeak(res);
+  });
+
+  it("getTransaction counts against the same per-IP limit", async () => {
+    const { d } = deps(() => Response.json({ jsonrpc: "2.0", id: 7, result: null }));
+    d.perMinute = 2;
+    const ip = { "cf-connecting-ip": "203.0.113.77" };
+    const codes: number[] = [];
+    for (let i = 0; i < 3; i++) codes.push((await handleRpc(post(call("getTransaction", [SIG]), ip), env, d)).status);
+    expect(codes).toEqual([200, 200, 429]);
+  });
+
+  for (const m of ["sendTransaction", "simulateTransaction", "requestAirdrop", "getAccountInfo", "getBalance", "sendRawTransaction", "getBlock", "getProgramAccounts", "gettransaction"]) {
     it(`refuses ${m} with 400 and a JSON-RPC error, nothing forwarded`, async () => {
       const { d, seen } = deps();
       const res = await handleRpc(post(call(m)), env, d);

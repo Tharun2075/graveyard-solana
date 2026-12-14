@@ -33,3 +33,10 @@ export function isSolanaAddress(s: unknown): s is string {
   const b = decodeBase58(s);
   return b !== null && b.length === 32;
 }
+
+/** A transaction signature: base58, 64-88 characters, decodes to exactly 64 bytes. */
+export function isSolanaSignature(s: unknown): s is string {
+  if (typeof s !== "string" || s.length < 64 || s.length > 88) return false;
+  const b = decodeBase58(s);
+  return b !== null && b.length === 64;
+}
