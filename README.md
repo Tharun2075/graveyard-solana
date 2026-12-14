@@ -28,7 +28,7 @@ A Solana trader testing a long-tail DEX strategy sees how much the coin list cha
 
 ![Graveyard hero at 1440 px: $10,000 ends at $2,838 on today's top 200 (added after results), $116 on coins still listed, $63 with the full history](docs/screenshots/hero-1440.png)
 
-## Quick start
+## Run it
 
 Prerequisites: Node 22.18 or newer (`.nvmrc`), npm. Python 3 is only needed for `make data`.
 
@@ -36,6 +36,8 @@ Prerequisites: Node 22.18 or newer (`.nvmrc`), npm. Python 3 is only needed for 
 cp .env.example .env
 make demo
 ```
+
+`.env.example` lists every environment variable the code reads, each with a one-line comment and no values; both keys are optional for the demo.
 
 Then open http://127.0.0.1:8788 (set another port with `make demo PORT=9000`).
 
@@ -48,6 +50,17 @@ Server environment (Cloudflare Pages secrets in production, `.dev.vars` locally;
 
 - Without a key (leave `COINGECKO_PRO_API_KEY` empty): the whole backtest, every strategy row, the dead-coin table, the CSV downloads and the sample wallet replay work. The dataset ships in `public/data/`.
 - With a CoinGecko Pro key in `.env`: a wallet replay can also fetch live daily prices for tokens that are not in the dataset. The key goes to the local server function through `.dev.vars` (gitignored) and never reaches the page.
+
+Clean-clone proof: a fresh clone of this repo with no `.env` and no keys runs `npm ci`, `make test` (103 tests pass), `npm run build` and `make demo` (serves HTTP 200), all exit 0. Commands, exit codes and timings: [docs/clean-clone.txt](docs/clean-clone.txt).
+
+## Design system
+
+One palette and one type system ([BRAND.lock](BRAND.lock)) across the app, the demo video, this README and the Earn entry. The sheet below shows the five surfaces side by side, with the light, dark and chart swatches and the three fonts.
+
+![Consistency sheet: app at 390 px and 1440 px, Earn entry, demo video frame, README header, with BRAND.lock swatches and fonts](docs/consistency.png)
+
+- [docs/brand-check.txt](docs/brand-check.txt): `brand-check` output (every colour literal in the code is on the lock, exit 0) and a pixel check of each surface against the lock (`docs/imgcheck.py`).
+- Type: Instrument Serif for headings, Geist for text, Geist Mono for numbers.
 
 ## How CoinGecko API is used
 
