@@ -1,6 +1,6 @@
 // Main-thread side of the engine worker. The worker (and the 3 MB dataset it loads) starts only when asked:
 // after the page has loaded and gone idle, or on the first control change, whichever comes first.
-import type { GridRow, ViewOpts, ViewResult } from "./model.ts";
+import type { CustomOpts, CustomResult, GridRow, ViewOpts, ViewResult } from "./model.ts";
 import type { ReplayView, WorkerIn, WorkerOut } from "./messages.ts";
 
 type Pending<T> = { resolve: (v: T) => void; reject: (e: Error) => void; onProgress?: (stage: string, done: number, total: number) => void };
@@ -10,6 +10,7 @@ export class EngineClient {
   private seq = 0;
   private views = new Map<number, Pending<ViewResult>>();
   private replays = new Map<number, Pending<ReplayView>>();
+  private customs = new Map<number, Pending<CustomResult>>();
   private readyWaiters: (() => void)[] = [];
   ready = false;
   readyMs = 0;
@@ -51,11 +52,18 @@ export class EngineClient {
     });
   }
 
+  /** "Try your own rule": survivors-only vs with-dead-coins for any inputs. */
+  custom(opts: CustomOpts): Promise<CustomResult> {
+    this.start();
+    const id = ++this.seq;
+    return new Promise((resolve, reject) => { this.customs.set(id, { resolve, reject }); this.post({ type: "custom", id, opts }); });
+  }
+
   private post(m: WorkerIn) { this.w?.postMessage(m); }
 
   private failAll(msg: string) {
-    for (const p of [...this.views.values(), ...this.replays.values()]) p.reject(new Error(msg));
-    this.views.clear(); this.replays.clear();
+    for (const p of [...this.views.values(), ...this.replays.values(), ...this.customs.values()]) p.reject(new Error(msg));
+    this.views.clear(); this.replays.clear(); this.customs.clear();
     this.onState?.();
   }
 
@@ -69,12 +77,13 @@ export class EngineClient {
       case "view": this.views.get(m.id)?.resolve(m.view); this.views.delete(m.id); break;
       case "replay-progress": this.replays.get(m.id)?.onProgress?.(m.stage, m.done, m.total); break;
       case "replay": this.replays.get(m.id)?.resolve(m.result); this.replays.delete(m.id); break;
+      case "custom": this.customs.get(m.id)?.resolve(m.result); this.customs.delete(m.id); break;
       case "error":
         if (m.scope === "data") { this.dataError = m.message; this.failAll(m.message); break; }
         if (m.id != null) {
-          const p = (m.scope === "replay" ? this.replays : this.views).get(m.id);
+          const p = (m.scope === "replay" ? this.replays : m.scope === "custom" ? this.customs : this.views).get(m.id);
           p?.reject(new Error(m.message));
-          this.replays.delete(m.id); this.views.delete(m.id);
+          this.replays.delete(m.id); this.views.delete(m.id); this.customs.delete(m.id);
         }
         break;
     }

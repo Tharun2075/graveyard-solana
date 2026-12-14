@@ -5,6 +5,7 @@ import { Graveyard } from "./graveyard.tsx";
 import { Logo } from "./logo.tsx";
 import { Method } from "./method.tsx";
 import { ReplayPanel } from "./replay-panel.tsx";
+import { OwnRule } from "./own-rule.tsx";
 import { WalletTop } from "./wallet-card.tsx";
 import { HeroLines } from "./hero-money.tsx";
 import { LeadRow, stamp } from "./lead-row.tsx";
@@ -265,6 +266,8 @@ export function App({ boot }: { boot: Boot }) {
           <p class="disclaimer">{DISCLAIMER}</p>
           <Credit onchain />
         </section>
+
+        <OwnRule engine={engine} grid={boot.grid} start={d.window.start} end={d.window.end} />
 
         <Graveyard featured={boot.featured} total={d.deadListed}
           counts={{ delisted: d.counts.dead_delisted, statusOnly: d.counts.death_basis.status_only, zombies: d.counts.dead_zombie_listed, noData: d.delistedNoData }}

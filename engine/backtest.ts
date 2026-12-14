@@ -129,6 +129,7 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
   // First trade Monday whose ranking Sunday is inside the window.
   let firstMonday = Math.max(startDay, 1);
   while (firstMonday <= endDay && weekday(ds.start, firstMonday) !== 1) firstMonday++;
+  const every = Math.max(1, Math.floor(opts.everyWeeks ?? 1));
 
   const faults: Fault[] = [...ds.loadFaults];
   const trades: Trade[] = [];
@@ -191,7 +192,7 @@ export function runBacktest(ds: Dataset, opts: RunOptions, which: "survivors" | 
     }
 
     // 3. Monday: rebalance.
-    if (weekday(ds.start, d) === 1) rebalance(d);
+    if (weekday(ds.start, d) === 1 && ((d - firstMonday) / 7) % every === 0) rebalance(d);
 
     let value = cash;
     for (const pos of held.values()) value += pos.shares * pos.lastPrice;

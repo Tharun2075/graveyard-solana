@@ -4,8 +4,8 @@ import { loadDataset } from "../engine/index.ts";
 import type { Dataset, RawDataset } from "../engine/index.ts";
 import { CachedRpc, InvalidAddressError, cachedOhlcv, proxyOhlcv, replayWallet } from "../replay/index.ts";
 import type { CachedWallet, ReplayResult } from "../replay/index.ts";
-import { computeView } from "./model.ts";
-import type { GridRow, ViewOpts } from "./model.ts";
+import { computeCustom, computeView } from "./model.ts";
+import type { CustomOpts, GridRow, ViewOpts } from "./model.ts";
 import type { ReplayView, WorkerIn, WorkerOut } from "./messages.ts";
 
 const post = (m: WorkerOut) => (self as unknown as { postMessage(m: WorkerOut): void }).postMessage(m);
@@ -102,8 +102,13 @@ self.onmessage = async (ev: MessageEvent<WorkerIn>) => {
       post({ type: "view", id: m.id, view: v, ms: Math.round(performance.now() - t0) });
     } else if (m.type === "replay") {
       await replay(m.id, m.address, m.sample);
+    } else if (m.type === "custom") {
+      const ds = await dataset();
+      const t0 = performance.now();
+      const result = computeCustom(ds, m.opts as CustomOpts);
+      post({ type: "custom", id: m.id, result, ms: Math.round(performance.now() - t0) });
     }
   } catch (e) {
-    post({ type: "error", scope: m.type === "replay" ? "replay" : "view", id: "id" in m ? m.id : undefined, message: (e as Error).message });
+    post({ type: "error", scope: m.type === "replay" || m.type === "custom" ? m.type : "view", id: "id" in m ? m.id : undefined, message: (e as Error).message });
   }
 };

@@ -130,6 +130,8 @@ export interface RunOptions {
   fixed?: string[];
   startDate?: string;
   endDate?: string;
+  /** Rebalance every N weeks (on Mondays, counted from the first trade Monday). Default 1 = weekly. */
+  everyWeeks?: number;
   /** Optional read-only probe (retest/RETEST.md): called before and after each Monday rebalance and once at the end. Never changes results. */
   trace?: (e: TraceEvent) => void;
 }
@@ -190,7 +192,7 @@ export interface DeadCoin {
 }
 
 export interface CompareResult {
-  options: Required<Omit<RunOptions, "fixed" | "startDate" | "endDate" | "trace">> & { fixed: string[] };
+  options: Required<Omit<RunOptions, "fixed" | "startDate" | "endDate" | "trace" | "everyWeeks">> & { fixed: string[] };
   /** Excluded-coin count of the long-tail filter (0 for "all"). */
   filteredOut: number;
   survivors: RunResult;

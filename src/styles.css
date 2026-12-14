@@ -318,3 +318,18 @@ th.num, td.num { text-align: right; }
 .lr-meta { font-size: 0.8rem; color: var(--muted); }
 .lead-verdict { margin: 14px 0 0; max-width: 72ch; font-size: 1.05rem; }
 .lead-meta { margin: 8px 0 0; }
+
+/* Try your own rule */
+.own-rule > summary { cursor: pointer; list-style-position: outside; }
+.own-rule > summary h2 { display: inline; }
+.own-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 20px; max-width: 900px; margin-top: 14px; }
+@media (min-width: 640px) { .own-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .own-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.own-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); min-width: 0; }
+.own-form select, .own-form input {
+  min-height: 44px; padding: 8px 12px; border-radius: 6px; min-width: 0; width: 100%; box-sizing: border-box;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.9rem;
+}
+.own-form :disabled { opacity: 0.5; }
+.own-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; grid-column: 1 / -1; }
+.own-facts dd.small { font-size: 0.85rem; color: var(--muted); }

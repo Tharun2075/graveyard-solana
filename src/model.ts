@@ -156,3 +156,76 @@ export function maxCutRow(grid: GridRow[]): GridRow | null {
   }
   return best;
 }
+
+/** "Try your own rule": every input the trader can pick. Defaults reproduce pre-declared row 39 to the cent. */
+export interface CustomOpts {
+  universeFilter: UniverseFilter;
+  strategy: Exclude<StrategyName, "fixed">;
+  /** Coins held; index-volume always holds the whole weekly top 200. */
+  n: number;
+  /** band-volume only: coins skipped at the top of the volume list. */
+  skip: number;
+  costBps: number;
+  deathMode: DeathMode;
+  /** Buy (rebalance) every 1, 2 or 4 weeks, on Mondays. */
+  everyWeeks: number;
+  /** "" = start / end of the data. */
+  startDate: string;
+  endDate: string;
+}
+
+export const DEFAULT_CUSTOM: CustomOpts = {
+  universeFilter: "longtail", strategy: "index-volume", n: 200, skip: BAND_SKIP, costBps: COST_BPS,
+  deathMode: "exit", everyWeeks: 1, startDate: "", endDate: "",
+};
+
+export function isDefaultCustom(o: CustomOpts): boolean {
+  const d = DEFAULT_CUSTOM;
+  return o.universeFilter === d.universeFilter && o.strategy === d.strategy && o.costBps === d.costBps
+    && o.deathMode === d.deathMode && o.everyWeeks === d.everyWeeks && !o.startDate && !o.endDate;
+}
+
+export interface CustomResult extends MoneyGap {
+  opts: CustomOpts;
+  /** true when the inputs are exactly pre-declared row 39; false = "your rule, not pre-declared". */
+  preDeclared: boolean;
+  survivors: number;
+  all: number;
+  deadHeld: number;
+  startDate: string;
+  endDate: string;
+}
+
+export function computeCustom(ds: Dataset, o: CustomOpts): CustomResult {
+  const run = {
+    strategy: o.strategy,
+    n: o.strategy === "index-volume" ? 200 : o.n,
+    costBps: o.costBps,
+    deathMode: o.deathMode,
+    universeFilter: o.universeFilter,
+    skip: o.skip,
+    everyWeeks: o.everyWeeks,
+    survivorSet: "listed" as const,
+    ...(o.startDate ? { startDate: o.startDate } : {}),
+    ...(o.endDate ? { endDate: o.endDate } : {}),
+  };
+  const surv = runBacktest(ds, run, "survivors");
+  const full = runBacktest(ds, run, "graveyard");
+  return {
+    ...moneyGap(surv.totalReturn, full.totalReturn),
+    opts: o,
+    preDeclared: isDefaultCustom(o),
+    survivors: surv.totalReturn,
+    all: full.totalReturn,
+    deadHeld: full.deadHeld,
+    startDate: full.equity[0]?.date ?? "",
+    endDate: full.equity[full.equity.length - 1]?.date ?? "",
+  };
+}
+
+/** Pre-declared grid row these inputs reproduce, or null (other cost, frequency, dates, N or skip). */
+export function gridRowFor(grid: GridRow[], o: CustomOpts): GridRow | null {
+  if (o.costBps !== COST_BPS || o.everyWeeks !== 1 || o.startDate || o.endDate) return null;
+  if (o.strategy === "band-volume" && o.skip !== BAND_SKIP) return null;
+  return findRow(grid, { universeFilter: o.universeFilter, strategy: o.strategy, n: o.n, deathMode: o.deathMode }, "listed");
+}

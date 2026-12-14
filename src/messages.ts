@@ -1,9 +1,10 @@
-import type { GridRow, ViewOpts, ViewResult } from "./model.ts";
+import type { CustomOpts, CustomResult, GridRow, ViewOpts, ViewResult } from "./model.ts";
 
 export type WorkerIn =
   | { type: "init"; grid: GridRow[] }
   | { type: "view"; id: number; opts: ViewOpts }
-  | { type: "replay"; id: number; address: string; sample: boolean };
+  | { type: "replay"; id: number; address: string; sample: boolean }
+  | { type: "custom"; id: number; opts: CustomOpts };
 
 export interface ReplayCoin {
   id: string; symbol: string; name: string; dead: boolean; status: "active" | "inactive";
@@ -30,7 +31,8 @@ export type WorkerOut =
   | { type: "view"; id: number; view: ViewResult; ms: number }
   | { type: "replay-progress"; id: number; stage: string; done: number; total: number }
   | { type: "replay"; id: number; result: ReplayView }
-  | { type: "error"; scope: "data" | "view" | "replay"; id?: number; message: string };
+  | { type: "custom"; id: number; result: CustomResult; ms: number }
+  | { type: "error"; scope: "data" | "view" | "replay" | "custom"; id?: number; message: string };
 
 /** One row of public/data/graveyard-list.json: id, symbol, name, status (d = delisted, z = still-listed zombie),
  * death basis, death date, last price (USD), drawdown from the window high (fraction). */
