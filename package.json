@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/tsconfig.json --noEmit && tsc -p replay/tsconfig.json --noEmit",
-    "backtest": "node cli.mjs"
+    "backtest": "node cli.mjs",
+    "stats": "node scripts/test-stats.mjs"
   },
   "devDependencies": {
     "@types/d3-scale": "^4.0.9",

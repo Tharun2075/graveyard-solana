@@ -46,7 +46,8 @@ const offUsd = (a, b) => Math.abs(a - b) > 1e-6;
 if (!rt.reproduction.reproOk || offUsd(ev.A_todayTop200, view.summary.today.endUsd) || offUsd(ev.B_stillListed, view.summary.pit.endUsd) || offUsd(ev.C_fullHistory, view.summary.full.endUsd)) {
   throw new Error("retest/results.json end values disagree with the default view: re-run node scripts/retest.mjs --out retest");
 }
-const trust = trustFrom(rt, raw.version.counts.inactive);
+// Test count: retest/tests.json, written by scripts/test-stats.mjs (npm run stats) from a real `npm test` run.
+const trust = trustFrom(rt, raw.version.counts.inactive, JSON.parse(readFileSync(join(root, "retest/tests.json"), "utf8")));
 
 // Dead-coin table: the CSV is the source (so the table and the download always agree); display name/symbol come
 // from universe.json because the CSV neutralises cells that start with = + - @ (spreadsheet formula injection).

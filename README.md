@@ -20,7 +20,7 @@ A Solana trader testing a long-tail DEX strategy sees how much the coin list cha
 
 **Can you trust these numbers?** ([full retest](retest/RESULTS.md), machine-readable in [`retest/results.json`](retest/results.json))
 
-- All three ending values reproduce exactly before rounding ($2,838.43, $115.69, $63.29); `make reproduce` rebuilds them from the committed snapshot in `public/data/` (no key, no network). 131/131 tests pass (`npm test`).
+- All three ending values reproduce exactly before rounding ($2,838.43, $115.69, $63.29); `make reproduce` rebuilds them from the committed snapshot in `public/data/` (no key, no network). <!--tests-->131/131<!--/tests--> tests pass (`npm test`; count written by `npm run stats`).
 - A->B: holdings differ in 99/100 weeks, largest week 7.61% of the gap. B->C: 74/100 weeks, largest week 8.05%.
 - 80 distinct later-delisted coins held over 200 coin-weeks (added after results); only one was still held on its inferred death day.
 - Death-sale recovery 100% -> 0% of inferred death price: C $63.29 -> $62.31 in this run.
@@ -53,7 +53,7 @@ Server environment (Cloudflare Pages secrets in production, `.dev.vars` locally;
 - Without a key (leave `COINGECKO_PRO_API_KEY` empty): the whole backtest, every strategy row, the dead-coin table, the CSV downloads and the sample wallet replay work. The dataset ships in `public/data/`.
 - With a CoinGecko Pro key in `.env`: a wallet replay can also fetch live daily prices for tokens that are not in the dataset. The key goes to the local server function through `.dev.vars` (gitignored) and never reaches the page.
 
-Clean-clone proof: a fresh clone of this repo with no `.env` and no keys runs `npm ci`, `make test` (131 tests pass), `npm run build` and `make demo` (serves HTTP 200), all exit 0. Commands, exit codes and timings: [docs/clean-clone.txt](docs/clean-clone.txt).
+Clean-clone proof: a fresh clone of this repo with no `.env` and no keys runs `npm ci`, `make test` (<!--tests-->131/131<!--/tests--> tests pass), `npm run build` and `make demo` (serves HTTP 200), all exit 0. Commands, exit codes and timings: [docs/clean-clone.txt](docs/clean-clone.txt).
 
 ## Design system
 

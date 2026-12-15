@@ -8,10 +8,12 @@ import { trustFrom } from "../../src/trust-data.ts";
 import rt from "../../retest/results.json" with { type: "json" };
 import wc from "../../retest/out/wallet-counts.json" with { type: "json" };
 import version from "../../public/data/version.json" with { type: "json" };
+import tests from "../../retest/tests.json" with { type: "json" };
+import readme from "../../README.md?raw";
 
 describe("trust box", () => {
   it("copies the retest figures exactly", () => {
-    const t = trustFrom(rt, version.counts.inactive);
+    const t = trustFrom(rt, version.counts.inactive, tests);
     expect(t.endUsd).toEqual({ A: rt.endValuesUsd.A_todayTop200, B: rt.endValuesUsd.B_stillListed, C: rt.endValuesUsd.C_fullHistory });
     expect([t.ab.differ, t.bc.differ, t.delistedHeld.coins, t.delistedHeld.coinWeeks, t.delistedHeld.onDeathDay]).toEqual([99, 74, 80, 200, 1]);
     expect(t.delisted).toEqual({ total: 3743, withHistory: 3511, noHistory: 232 });
@@ -19,6 +21,13 @@ describe("trust box", () => {
     render(h(TrustBox, { t }), el);
     const txt = el.textContent!;
     expect(txt).toContain("All three ending values reproduce exactly before rounding ($2,838.43, $115.69, $63.29)");
+    expect(txt).toContain(`${tests.passed}/${tests.total} tests pass.`);
+    // Test count: retest/tests.json (npm run stats) is all-pass and every README marker shows the same count.
+    expect(tests.total).toBeGreaterThan(0);
+    expect(tests.passed).toBe(tests.total);
+    const shown = [...readme.matchAll(/<!--tests-->(\d+\/\d+)<!--\/tests-->/g)].map((m) => m[1]);
+    expect(shown.length).toBeGreaterThanOrEqual(2);
+    for (const s of shown) expect(s).toBe(`${tests.passed}/${tests.total}`);
     expect(txt).toContain("A→B: holdings differ in 99/100 weeks, largest week 7.61% of the gap.");
     expect(txt).toContain("B→C: 74/100 weeks, largest week 8.05%.");
     expect(txt).toContain("80 distinct later-delisted coins held over 200 coin-weeks added after results; only one was still held on its inferred death day.");

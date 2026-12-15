@@ -1,10 +1,8 @@
 // "Can you trust these numbers?": the retest of the headline comparison (rows 39 and 46) in five short lines.
-// Every figure arrives in boot.trust, copied at build time from retest/results.json; only TESTS_PASSED is typed here.
+// Every figure arrives in boot.trust, copied at build time from retest/results.json and retest/tests.json; none is typed here.
 import type { Trust } from "./messages.ts";
 import { count } from "./format.ts";
 
-/** `npm test` result on the commit that ships this page (update with the test count when tests are added). */
-export const TESTS_PASSED = 99;
 export const RETEST_URL = "https://github.com/Tharun2075/graveyard-solana/blob/main/retest/RESULTS.md";
 
 const cents = (x: number) => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -15,7 +13,7 @@ export function TrustBox({ t }: { t: Trust }) {
     <aside id="trust" class="trust" aria-labelledby="trust-h" data-testid="trust">
       <h2 id="trust-h">Can you trust these numbers?</h2>
       <ul>
-        <li>All three ending values reproduce exactly before rounding ({cents(t.endUsd.A)}, {cents(t.endUsd.B)}, {cents(t.endUsd.C)}); {TESTS_PASSED}/{TESTS_PASSED} tests pass.</li>
+        <li>All three ending values reproduce exactly before rounding ({cents(t.endUsd.A)}, {cents(t.endUsd.B)}, {cents(t.endUsd.C)}); {t.tests.passed}/{t.tests.total} tests pass.</li>
         <li>
           A→B: holdings differ in {t.ab.differ}/{t.ab.weeks} weeks, largest week {share(t.ab.top1)} of the gap.
           B→C: {t.bc.differ}/{t.bc.weeks} weeks, largest week {share(t.bc.top1)}.

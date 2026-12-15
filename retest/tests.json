@@ -1,0 +1,5 @@
+{
+  "passed": 131,
+  "total": 131,
+  "command": "npm test"
+}

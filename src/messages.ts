@@ -90,4 +90,5 @@ export interface Trust {
   delistedHeld: { coins: number; coinWeeks: number; onDeathDay: number };
   recovery: { full: number; half: number; zero: number };
   delisted: { total: number; withHistory: number; noHistory: number };
+  tests: { passed: number; total: number };
 }
